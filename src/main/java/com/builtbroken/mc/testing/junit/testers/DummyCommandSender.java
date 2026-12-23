@@ -1,7 +1,7 @@
 package com.builtbroken.mc.testing.junit.testers;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import net.minecraft.command.ICommandSender;
+import net.minecraft.command.ICommandSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -12,11 +12,11 @@ import javax.annotation.Nullable;
 import java.util.LinkedList;
 import java.util.Queue;
 
-/** Dummy version of {@link ICommandSender} that can be used for tests
+/** Dummy version of {@link ICommandSource} that can be used for tests
  *
  * Created by Dark(DarkGuardsman, Robert) on 1/2/20.
  */
-public class DummyCommandSender implements ICommandSender
+public class DummyCommandSender implements ICommandSource
 {
     public World world;
     public MinecraftServer server;
@@ -35,26 +35,22 @@ public class DummyCommandSender implements ICommandSender
         server = testManager.getServer();
     }
 
-    @Override
     public String getName()
     {
         return "dummy";
     }
 
-    @Override
     public boolean canUseCommand(int permLevel, String commandName)
     {
         return true;
     }
 
-    @Override
     public World getEntityWorld()
     {
         return world;
     }
 
     @Nullable
-    @Override
     public MinecraftServer getServer()
     {
         return server;
@@ -67,18 +63,34 @@ public class DummyCommandSender implements ICommandSender
     }
 
     public String pollLastMessage() {
-        return messages.poll().getUnformattedText();
+        return messages.poll().getString();
     }
 
-    @Override
     public BlockPos getPosition()
     {
         return new BlockPos(position);
     }
 
-    @Override
     public Vec3d getPositionVector()
     {
         return position;
+    }
+
+    @Override
+    public boolean shouldReceiveFeedback()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean shouldReceiveErrors()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean allowLogging()
+    {
+        return false;
     }
 }

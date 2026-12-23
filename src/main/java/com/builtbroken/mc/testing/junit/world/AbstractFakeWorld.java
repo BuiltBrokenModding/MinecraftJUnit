@@ -1,20 +1,31 @@
 package com.builtbroken.mc.testing.junit.world;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.profiler.Profiler;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.item.crafting.RecipeManager;
+import net.minecraft.tags.NetworkTagManager;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.IChunkProvider;
-import net.minecraft.world.storage.ISaveHandler;
+import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.storage.MapData;
 import net.minecraft.world.storage.WorldInfo;
+import net.minecraft.world.ITickList;
+import net.minecraft.world.NextTickListEntry;
+import net.minecraft.world.TickPriority;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.stream.Stream;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Created by Cow Pi on 8/24/2015.
@@ -23,80 +34,21 @@ public class AbstractFakeWorld extends World
 {
     public boolean debugInfo = true;
     public Logger logger;
+    private final ITickList<Block> pendingBlockTicks = new EmptyTickList<>();
+    private final ITickList<Fluid> pendingFluidTicks = new EmptyTickList<>();
 
-    public AbstractFakeWorld(ISaveHandler saveHandler, WorldInfo worldInfo, WorldProvider worldProvider, Profiler profiler, boolean client)
+    public AbstractFakeWorld(WorldInfo worldInfo, DimensionType dimensionType, Profiler profiler, boolean client)
     {
-        super(saveHandler, worldInfo, worldProvider, profiler, client);
-        worldProvider.setWorld(this);
+        super(worldInfo, dimensionType, (world, dimension) -> new ChunkProviderServer(world, dimension.createChunkGenerator()), profiler, client);
         logger = LogManager.getLogger("FW-" + worldInfo);
-        chunkProvider = new ChunkProviderServer(this, this.saveHandler.getChunkLoader(this.provider), provider.createChunkGenerator());
     }
 
     @Override
     @ParametersAreNonnullByDefault
     public boolean setBlockState(BlockPos pos, BlockState block, int flags)
     {
-        int x = pos.getX();
-        int y = pos.getY();
-        int z = pos.getZ();
-        debug("");
         debug("setBlockState(" + pos + ", " + block + ")");
-        if (x >= -30000000 && z >= -30000000 && x < 30000000 && z < 30000000)
-        {
-            if (y < 0)
-            {
-                debug("setBlockState() y level is too low");
-                return false;
-            } else if (y >= 256)
-            {
-                debug("setBlockState() y level is too high");
-                return false;
-            } else
-            {
-                Chunk chunk = this.getChunkFromChunkCoords(x >> 4, z >> 4);
-                debug("setBlock() chunk = " + chunk);
-                net.minecraftforge.common.util.BlockSnapshot blockSnapshot = null;
-
-                if (this.captureBlockSnapshots && !this.isRemote)
-                {
-                    blockSnapshot = net.minecraftforge.common.util.BlockSnapshot.getBlockSnapshot(this, pos, flags);
-                    this.capturedBlockSnapshots.add(blockSnapshot);
-                }
-
-                boolean flag = chunk.setBlockState(new BlockPos(x & 15, y, z & 15), block) != null;
-                debug("setBlockState() flag = " + flag + " BlockSnapshot = " + blockSnapshot);
-
-                if (!flag && blockSnapshot != null)
-                {
-                    this.capturedBlockSnapshots.remove(blockSnapshot);
-                    blockSnapshot = null;
-                }
-
-                this.profiler.startSection("checkLight");
-                this.checkLightFor(EnumSkyBlock.BLOCK, pos);
-                this.profiler.endSection();
-
-                if (flag && blockSnapshot == null) // Don't notify clients or update physics while capturing blockstates
-                {
-                    // Modularize client and physic updates
-                    this.markAndNotifyBlock(pos, chunk, null, block, flags);
-                }
-
-                return flag;
-            }
-        } else
-        {
-            debug("setBlock() too far from zero zero");
-            return false;
-        }
-    }
-
-    @Override
-    protected IChunkProvider createChunkProvider()
-    {
-        IChunkProvider provider = new ChunkProviderEmpty(this);
-        this.chunkProvider = provider;
-        return provider;
+        return super.setBlockState(pos, block, flags);
     }
 
     @Override
@@ -112,7 +64,59 @@ public class AbstractFakeWorld extends World
     }
 
     @Override
-    protected boolean isChunkLoaded(int x, int z, boolean allowEmpty) {
-        return false;
+    public MapData getMapData(String name) { return null; }
+
+    @Override
+    public void registerMapData(MapData mapData) { }
+
+    @Override
+    public int getNextMapId() { return 0; }
+
+    @Override
+    public void sendBlockBreakProgress(int breakerId, BlockPos pos, int progress) { }
+
+    @Override
+    public Scoreboard getScoreboard() { return new Scoreboard(); }
+
+    @Override
+    public RecipeManager getRecipeManager() { return new RecipeManager(); }
+
+    @Override
+    public NetworkTagManager getTags() { return new NetworkTagManager(); }
+
+    @Override
+    public void playMovingSound(PlayerEntity player, Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) { }
+
+    @Override
+    public void playSound(PlayerEntity player, double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch) { }
+
+    @Override
+    public void notifyBlockUpdate(BlockPos pos, BlockState oldState, BlockState newState, int flags) { }
+
+    @Override
+    public void playEvent(PlayerEntity player, int type, BlockPos pos, int data) { }
+
+    @Override
+    public ITickList<Block> getPendingBlockTicks() { return pendingBlockTicks; }
+
+    @Override
+    public ITickList<Fluid> getPendingFluidTicks() { return pendingFluidTicks; }
+
+    @Override
+    public List<? extends PlayerEntity> getPlayers() { return Collections.emptyList(); }
+
+    private static class EmptyTickList<T> implements ITickList<T>
+    {
+        @Override
+        public boolean isTickScheduled(BlockPos pos, T object) { return false; }
+
+        @Override
+        public void scheduleTick(BlockPos pos, T object, int delay, TickPriority priority) { }
+
+        @Override
+        public boolean isTickPending(BlockPos pos, T object) { return false; }
+
+        @Override
+        public void addAll(Stream<NextTickListEntry<T>> entries) { }
     }
 }

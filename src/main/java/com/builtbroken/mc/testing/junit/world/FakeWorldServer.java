@@ -6,14 +6,15 @@ import net.minecraft.profiler.Profiler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameType;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import net.minecraft.world.storage.WorldInfo;
-import net.minecraftforge.common.DimensionManager;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 
 /**
@@ -24,15 +25,21 @@ public class FakeWorldServer extends ServerWorld
 {
 
     public static File baseFolder = new File(new File("."), "out/test/FakeWorldWithServer/");
-    File rootFolder;
-
     public BiConsumer<BlockPos, BlockState> setBlockCallback;
 
     public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID, WorldSettings settings)
     {
-        super(server, handler, info, dimID, new Profiler());
-        rootFolder = file;
-        initialize(settings);
+        super(server, server, handler, info, DimensionType.OVERWORLD, new Profiler(0L, () -> 0), new IChunkStatusListener()
+        {
+            @Override
+            public void start(net.minecraft.util.math.ChunkPos chunkPos) { }
+
+            @Override
+            public void statusChanged(net.minecraft.util.math.ChunkPos chunkPos, ChunkStatus status) { }
+
+            @Override
+            public void stop() { }
+        });
     }
 
     public static FakeDedicatedServer createServer(String name)
@@ -56,24 +63,10 @@ public class FakeWorldServer extends ServerWorld
     {
         WorldSettings settings = new WorldSettings(0, GameType.SURVIVAL, false, false, WorldType.FLAT);
         WorldInfo worldInfo = new WorldInfo(settings, name);
-        FakeWorldSaveHandler handler = new FakeWorldSaveHandler(worldInfo);
-
-        //Check that there is no dim for world
-        if (DimensionManager.getWorld(dim) != null)
-        {
-            final String worldName = DimensionManager.getWorld(dim).getWorldInfo() != null
-                    ? DimensionManager.getWorld(dim).getWorldInfo().getWorldName()
-                    : null;
-            throw new RuntimeException("World was not cleaned up before test was run. " +
-                    "Make sure to clear the test server between tests. " +
-                    "World: " + worldName);
-        }
+        FakeWorldSaveHandler handler = new FakeWorldSaveHandler(baseFolder, name, server, worldInfo);
 
         //Create world
         FakeWorldServer world = new FakeWorldServer(worldInfo, server, new File(baseFolder, name), handler, dim, settings);
-
-        //Register world
-        DimensionManager.setWorld(0, world, server);
 
         //Return
         return world;
@@ -89,9 +82,4 @@ public class FakeWorldServer extends ServerWorld
         return super.setBlockState(pos, newState, flags);
     }
 
-    @Override
-    public File getChunkSaveLocation()
-    {
-        return new File(rootFolder, "save");
-    }
 }

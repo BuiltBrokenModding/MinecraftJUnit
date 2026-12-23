@@ -1,14 +1,15 @@
 package com.builtbroken.tests.world;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockChest;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.BlockState;
-import net.minecraft.init.Blocks;
+import net.minecraft.block.Blocks;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityChest;
-import net.minecraft.util.EnumFacing;
+import net.minecraft.tileentity.ChestTileEntity;
+import net.minecraft.util.Direction;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import com.builtbroken.mc.testing.junit.world.FakeWorld;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,9 +26,9 @@ public class TestFakeWorld
     @Test
     public void testBlockRegistry()
     {
-        Object block = Block.REGISTRY.getObject(new ResourceLocation("sand"));
+        Object block = Registry.BLOCK.getOrDefault(new ResourceLocation("sand"));
         Assertions.assertNotNull(block);
-        Assertions.assertEquals(Block.getIdFromBlock((Block) block), 12);
+        Assertions.assertEquals(Blocks.SAND, block);
     }
 
     @Test
@@ -68,10 +69,10 @@ public class TestFakeWorld
         Assertions.assertNotNull(Blocks.CHEST, "Blocks.sand is null.");
 
         BlockPos pos = new BlockPos(0, 0, 0);
-        world.setBlockState(pos, Blocks.CHEST.getDefaultState().withProperty(BlockChest.FACING, EnumFacing.NORTH));
+        world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.NORTH));
         Block block = world.getBlockState(pos).getBlock();
         Assertions.assertEquals(Blocks.CHEST, block, "World.getBlockState() failed ");
-        if (!(world.getTileEntity(pos) instanceof TileEntityChest))
+        if (!(world.getTileEntity(pos) instanceof ChestTileEntity))
         {
             Assertions.fail("world.getTileEntity() returned the wrong tile\n" + world.getTileEntity(pos) + "  should equal TileEntityChest.");
         }
@@ -82,9 +83,9 @@ public class TestFakeWorld
     public void testBlockRemoval()
     {
         BlockPos pos = new BlockPos(0, 0, 0);
-        world.setBlockState(pos, Blocks.GRASS.getDefaultState());
-        Assertions.assertEquals(Blocks.GRASS, world.getBlockState(pos).getBlock(), "World.getBlockState() failed.");
-        world.setBlockToAir(pos);
+        world.setBlockState(pos, Blocks.GRASS_BLOCK.getDefaultState());
+        Assertions.assertEquals(Blocks.GRASS_BLOCK, world.getBlockState(pos).getBlock(), "World.getBlockState() failed.");
+        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         Assertions.assertEquals(Blocks.AIR, world.getBlockState(pos).getBlock(), "World.getBlockState() failed.");
     }
 
@@ -92,11 +93,10 @@ public class TestFakeWorld
     public void testTileRemoval()
     {
         BlockPos pos = new BlockPos(0, 0, 0);
-        world.setBlockState(pos, Blocks.CHEST.getDefaultState().withProperty(BlockChest.FACING, EnumFacing.NORTH));
+        world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.NORTH));
         Assertions.assertEquals(Blocks.CHEST, world.getBlockState(pos).getBlock(), "World.getBlockState() failed, should be a chest.");
-        Assertions.assertTrue(world.getTileEntity(pos) instanceof TileEntityChest, "World.getTileEntity() should have returned a chest tile.");
-        world.setBlockToAir(pos);
-        world.updateEntities();
+        Assertions.assertTrue(world.getTileEntity(pos) instanceof ChestTileEntity, "World.getTileEntity() should have returned a chest tile.");
+        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         Assertions.assertEquals(Blocks.AIR, world.getBlockState(pos).getBlock(), "World.getBlock() failed ");
         TileEntity tile = world.getTileEntity(pos);
         Assertions.assertTrue(tile == null, "World.getTile() should be null ");

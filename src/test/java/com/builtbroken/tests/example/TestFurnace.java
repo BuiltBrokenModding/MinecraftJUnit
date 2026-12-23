@@ -5,14 +5,16 @@ import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.init.Blocks;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityFurnace;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
+import net.minecraft.tileentity.FurnaceTileEntity;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockRayTraceResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -69,16 +71,16 @@ public class TestFurnace
     public void testSetBlock(FakeWorldServer world, TestPlayer player)
     {
         //Set
-        world.setBlockState(BlockPos.ORIGIN, Blocks.FURNACE.getDefaultState());
+        world.setBlockState(BlockPos.ZERO, Blocks.FURNACE.getDefaultState());
 
         //Check block
-        final BlockState state = world.getBlockState(BlockPos.ORIGIN);
+        final BlockState state = world.getBlockState(BlockPos.ZERO);
         final Block block = state.getBlock();
         Assertions.assertEquals(block, Blocks.FURNACE, "Should be a furnace.");
 
         //check tile
-        final TileEntity tile = world.getTileEntity(BlockPos.ORIGIN);
-        Assertions.assertSame(tile.getClass(), TileEntityFurnace.class, "World.getTileEntity() should have returned a furnace tile. Actually got " + tile);
+        final TileEntity tile = world.getTileEntity(BlockPos.ZERO);
+        Assertions.assertSame(tile.getClass(), FurnaceTileEntity.class, "World.getTileEntity() should have returned a furnace tile. Actually got " + tile);
     }
 
     @ParameterizedTest
@@ -89,21 +91,15 @@ public class TestFurnace
         //  in rare cases dirty tiles can remain due to bad setups
 
         //Place block
-        world.setBlockState(BlockPos.ORIGIN, Blocks.FURNACE.getDefaultState());
+        world.setBlockState(BlockPos.ZERO, Blocks.FURNACE.getDefaultState());
 
         //Validate placement
-        Assertions.assertEquals(world.getBlockState(BlockPos.ORIGIN).getBlock(), Blocks.FURNACE);
-        Assertions.assertNotNull(world.getTileEntity(BlockPos.ORIGIN));
-
-        //Cycle tick once just for fun
-        world.updateEntities();
+        Assertions.assertEquals(world.getBlockState(BlockPos.ZERO).getBlock(), Blocks.FURNACE);
+        Assertions.assertNotNull(world.getTileEntity(BlockPos.ZERO));
 
         //Remove block
-        world.setBlockToAir(BlockPos.ORIGIN);
-
-        //Tick to remove tile
-        world.updateEntities();
-        Assertions.assertNull(world.getTileEntity(BlockPos.ORIGIN), "Tile should have been removed");
+        world.setBlockState(BlockPos.ZERO, Blocks.AIR.getDefaultState(), 3);
+        Assertions.assertNull(world.getTileEntity(BlockPos.ZERO), "Tile should have been removed");
     }
 
     @ParameterizedTest
@@ -114,21 +110,15 @@ public class TestFurnace
         //  in rare cases dirty tiles can remain due to bad setups
 
         //Place block
-        world.setBlockState(BlockPos.ORIGIN, Blocks.FURNACE.getDefaultState());
+        world.setBlockState(BlockPos.ZERO, Blocks.FURNACE.getDefaultState());
 
         //Validate placement
-        Assertions.assertEquals(world.getBlockState(BlockPos.ORIGIN).getBlock(), Blocks.FURNACE);
-        Assertions.assertNotNull(world.getTileEntity(BlockPos.ORIGIN));
-
-        //Cycle tick once just for fun
-        world.updateEntities();
+        Assertions.assertEquals(world.getBlockState(BlockPos.ZERO).getBlock(), Blocks.FURNACE);
+        Assertions.assertNotNull(world.getTileEntity(BlockPos.ZERO));
 
         //Remove block
-        world.setBlockState(BlockPos.ORIGIN, Blocks.DIRT.getDefaultState());
-
-        //Tick to remove tile
-        world.updateEntities();
-        Assertions.assertNull(world.getTileEntity(BlockPos.ORIGIN), "Tile should have been removed");
+        world.setBlockState(BlockPos.ZERO, Blocks.DIRT.getDefaultState());
+        Assertions.assertNull(world.getTileEntity(BlockPos.ZERO), "Tile should have been removed");
     }
 
     @ParameterizedTest
@@ -136,26 +126,26 @@ public class TestFurnace
     public void testPlacement(FakeWorldServer world, TestPlayer player)
     {
         //Place something to click
-        world.setBlockState(BlockPos.ORIGIN, Blocks.DIRT.getDefaultState());
+        world.setBlockState(BlockPos.ZERO, Blocks.DIRT.getDefaultState());
 
         //Setup player
         player.setPosition(0, 1, 2);
         player.setGameType(GameType.SURVIVAL);
-        player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(Blocks.FURNACE));
+        player.setHeldItem(Hand.MAIN_HAND, new ItemStack(Blocks.FURNACE));
 
         //Place block through player
-        EnumActionResult actionResult = player.interactionManager.processRightClickBlock(player, world,
-                player.getHeldItem(EnumHand.MAIN_HAND), EnumHand.MAIN_HAND,
-                BlockPos.ORIGIN, EnumFacing.UP, 0.5f, 0f, 0.5f);
+        ActionResultType actionResult = player.interactionManager.func_219441_a(player, world,
+                player.getHeldItem(Hand.MAIN_HAND), Hand.MAIN_HAND,
+                new BlockRayTraceResult(new Vec3d(0.5, 1, 0.5), Direction.UP, BlockPos.ZERO, false));
 
         //Validate success state, keep in mind there are more than 1 reason success happened
-        Assertions.assertEquals(EnumActionResult.SUCCESS, actionResult);
+        Assertions.assertEquals(ActionResultType.SUCCESS, actionResult);
 
         //Check we consumed the item, closer to a check that we placed but not yet there
-        Assertions.assertTrue(player.getHeldItem(EnumHand.MAIN_HAND).isEmpty());
+        Assertions.assertTrue(player.getHeldItem(Hand.MAIN_HAND).isEmpty());
 
         //Check block
-        final BlockState state = world.getBlockState(BlockPos.ORIGIN.up()); //Block should be 1 above dirt
+        final BlockState state = world.getBlockState(BlockPos.ZERO.up()); //Block should be 1 above dirt
         final Block block = state.getBlock();
         Assertions.assertEquals(block, Blocks.FURNACE, "Should be a furnace.");
     }

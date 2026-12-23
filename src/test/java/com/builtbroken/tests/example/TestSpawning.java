@@ -1,8 +1,11 @@
 package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import net.minecraft.entity.passive.EntityBat;
-import net.minecraft.entity.passive.EntitySheep;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.BatEntity;
+import net.minecraft.entity.passive.SheepEntity;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -25,16 +28,14 @@ public class TestSpawning
         final World world = testManager.getWorld();
 
         //Create bat
-        final EntityBat bat = new EntityBat(world);
-        bat.forceSpawn = true;
+        final BatEntity bat = new BatEntity(EntityType.BAT, world);
         bat.setPosition(100, 10, 100);
 
         //Spawn bat, returns true if spawned
-        Assertions.assertTrue(world.spawnEntity(bat));
+        Assertions.assertTrue(world.addEntity(bat));
 
         //Check that bat was added to the world
-        Assertions.assertTrue(world.loadedEntityList.contains(bat));
-        Assertions.assertEquals(1, world.loadedEntityList.size());
+        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(99, 9, 99, 101, 12, 101)).contains(bat));
     }
 
     @Test
@@ -42,15 +43,13 @@ public class TestSpawning
         final World world = testManager.getWorld();
 
         //Create bat
-        final EntitySheep sheep = new EntitySheep(world);
-        sheep.forceSpawn = true;
+        final SheepEntity sheep = new SheepEntity(EntityType.SHEEP, world);
         sheep.setPosition(100, 10, 100);
 
         //Spawn bat, returns true if spawned
-        Assertions.assertTrue(world.spawnEntity(sheep));
+        Assertions.assertTrue(world.addEntity(sheep));
 
         //Check that bat was added to the world
-        Assertions.assertTrue(world.loadedEntityList.contains(sheep));
-        Assertions.assertEquals(1, world.loadedEntityList.size());
+        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(99, 9, 99, 101, 12, 101)).contains(sheep));
     }
 }

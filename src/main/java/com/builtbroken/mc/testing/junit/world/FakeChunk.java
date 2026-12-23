@@ -2,23 +2,28 @@ package com.builtbroken.mc.testing.junit.world;
 
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+
+import java.util.Arrays;
 
 /**
  * Created by Cow Pi on 8/24/2015.
  */
 public class FakeChunk extends Chunk
 {
-    public FakeChunk(World p_i1995_1_, int p_i1995_2_, int p_i1995_3_)
+    public FakeChunk(World world, int chunkX, int chunkZ)
     {
-        super(p_i1995_1_, p_i1995_2_, p_i1995_3_);
+        super(world, new ChunkPos(chunkX, chunkZ), createBiomes());
     }
 
-    public FakeChunk(World p_i45446_1_, ChunkPrimer p_i45446_2_, int p_i45446_3_, int p_i45446_4_)
+    public FakeChunk(World world, ChunkPrimer primer)
     {
-        super(p_i45446_1_, p_i45446_2_, p_i45446_3_, p_i45446_4_);
+        super(world, primer);
     }
 
     @Override
@@ -26,15 +31,22 @@ public class FakeChunk extends Chunk
     {
         debug("removeTileEntity(" + pos + ")");
 
-        if (this.isLoaded())
+        if (this.loaded)
         {
             TileEntity tileentity = this.getTileEntityMap().remove(pos);
             debug(" removed tile = " + tileentity);
             if (tileentity != null)
             {
-                tileentity.invalidate();
+                tileentity.remove();
             }
         }
+    }
+
+    private static Biome[] createBiomes()
+    {
+        Biome[] biomes = new Biome[256];
+        Arrays.fill(biomes, Biomes.PLAINS);
+        return biomes;
     }
 
     protected void debug(String msg)

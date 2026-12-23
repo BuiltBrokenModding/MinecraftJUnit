@@ -3,10 +3,8 @@ package com.builtbroken.mc.testing.junit.world;
 import net.minecraft.entity.Entity;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.world.GameType;
-import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
-import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.storage.WorldInfo;
 
 /**
@@ -15,9 +13,8 @@ import net.minecraft.world.storage.WorldInfo;
  */
 public class FakeWorld extends AbstractFakeWorld
 {
-    public FakeWorld(FakeWorldSaveHandler saveHandler, WorldSettings settings, WorldProvider worldProvider, boolean client) {
-        super(saveHandler, new WorldInfo(settings, "FakeWorld"), worldProvider, new Profiler(), client);
-        provider.setWorld(this);
+    public FakeWorld(FakeWorldSaveHandler saveHandler, WorldSettings settings, FakeWorldProvider worldProvider, boolean client) {
+        super(saveHandler.loadWorldInfo(), worldProvider.getDimensionType(), new Profiler(0L, () -> 0), client);
     }
 
     public static FakeWorld newWorld(String name)
@@ -28,11 +25,6 @@ public class FakeWorld extends AbstractFakeWorld
         return new FakeWorld(handler, settings, new FakeWorldProvider(), true);
     }
 
-    @Override
-    protected IChunkProvider createChunkProvider()
-    {
-        return new ChunkProviderServer(this, this.saveHandler.getChunkLoader(this.provider), provider.createChunkGenerator());
-    }
 
     @Override
     public Entity getEntityByID(int p_73045_1_)

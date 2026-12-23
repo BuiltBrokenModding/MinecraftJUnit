@@ -4,25 +4,26 @@ import com.builtbroken.mc.testing.junit.helpers.ReflectionHelpers;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
-import net.minecraft.command.ICommandSender;
+import net.minecraft.command.ICommandSource;
 import net.minecraft.crash.CrashReport;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.init.Items;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.Items;
 import net.minecraft.profiler.Snooper;
+import net.minecraft.server.ServerPropertiesProvider;
 import net.minecraft.server.dedicated.DedicatedPlayerList;
 import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.dedicated.PropertyManager;
 import net.minecraft.server.management.PlayerList;
 import net.minecraft.server.management.PlayerProfileCache;
-import net.minecraft.server.management.PreYggdrasilConverter;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.GameType;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.listener.IChunkStatusListener;
+import net.minecraft.world.chunk.listener.IChunkStatusListenerFactory;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.WorldType;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -32,9 +33,10 @@ import java.net.Proxy;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
-@SideOnly(Side.SERVER)
 public class FakeDedicatedServer extends DedicatedServer
 {
     public static Consumer<String> exceptionHandler = (string) -> new RuntimeException(string);
@@ -51,7 +53,7 @@ public class FakeDedicatedServer extends DedicatedServer
 
     public FakeDedicatedServer(File file)
     {
-        super(file, DataFixesManager.createFixer(), service, sessionService, profileRepository, new PlayerProfileCache(profileRepository, new File(file, CACHE.getName())));
+        super(file, new ServerPropertiesProvider(new File(file, "server.properties").toPath()), DataFixesManager.getDataFixer(), service, sessionService, profileRepository, new PlayerProfileCache(profileRepository, new File(file, CACHE.getName())), createListenerFactory(), file.getName());
         Set<Thread> threadSet = Thread.getAllStackTraces().keySet();
         Thread[] threadArray = threadSet.toArray(new Thread[threadSet.size()]);
 
@@ -80,19 +82,7 @@ public class FakeDedicatedServer extends DedicatedServer
     {
         try
         {
-            final PropertyManager settings = new PropertyManager(File.createTempFile("server", "properties"))
-            {
-                @Override
-                public void generateNewProperties()
-                {
-                    //DO not save file to system
-                    //LOGGER.info("Generating new properties file");
-                    //this.saveProperties();
-                }
-            };
-
-            //Override settings manager
-            ReflectionHelpers.setPrivateField(DedicatedServer.class, "settings", this, settings);
+            final FakeProperties settings = new FakeProperties();
 
             //Override player list
             this.setPlayerList(new FakeDedicatedPlayerList(this));
@@ -171,7 +161,7 @@ public class FakeDedicatedServer extends DedicatedServer
             //this.getPlayerProfileCache().save();
             //}
 
-            if (!PreYggdrasilConverter.tryConvert(settings))
+            if (!settings.tryConvert())
             {
                 return false;
             }
@@ -181,10 +171,6 @@ public class FakeDedicatedServer extends DedicatedServer
                 //this.setPlayerList(new FakeDedicatedPlayerList(this));
                 long j = System.nanoTime();
 
-                if (this.getFolderName() == null)
-                {
-                    this.setFolderName(settings.getStringProperty("level-name", "world"));
-                }
 
                 String s = settings.getStringProperty("level-seed", "");
                 String s1 = settings.getStringProperty("level-type", "DEFAULT");
@@ -207,7 +193,7 @@ public class FakeDedicatedServer extends DedicatedServer
                     }
                 }
 
-                WorldType worldtype = WorldType.parseWorldType(s1);
+                WorldType worldtype = WorldType.DEFAULT;
 
                 if (worldtype == null)
                 {
@@ -231,14 +217,6 @@ public class FakeDedicatedServer extends DedicatedServer
                 long i1 = System.nanoTime() - j;
                 String s3 = String.format("%.3fs", (double) i1 / 1.0E9D);
                 //LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", (Object) s3);
-                this.currentTime = getCurrentTimeMillis();
-
-                if (settings.hasProperty("announce-player-achievements"))
-                {
-                    this.worlds[0].getGameRules().setOrCreateGameRule("announceAdvancements", settings.getBooleanProperty("announce-player-achievements", true) ? "true" : "false");
-                    settings.removeProperty("announce-player-achievements");
-                    settings.saveProperties();
-                }
 
                 if (settings.getBooleanProperty("enable-query", false))
                 {
@@ -254,7 +232,7 @@ public class FakeDedicatedServer extends DedicatedServer
                     //this.rconThread.startThread();
                 }
 
-                Items.AIR.getSubItems(CreativeTabs.SEARCH, NonNullList.create());
+                Items.AIR.fillItemGroup(ItemGroup.SEARCH, NonNullList.create());
                 // <3 you Grum for this, saves us ~30 patch files! --^
                 //return net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerStarting(this);
             }
@@ -266,31 +244,26 @@ public class FakeDedicatedServer extends DedicatedServer
         return true;
     }
 
-    @Override
     public int getIntProperty(String p_71327_1_, int p_71327_2_)
     {
         return p_71327_2_;
     }
 
-    @Override
     public String getStringProperty(String p_71330_1_, String p_71330_2_)
     {
         return p_71330_2_;
     }
 
-    @Override
     public boolean getBooleanProperty(String p_71332_1_, boolean p_71332_2_)
     {
         return p_71332_2_;
     }
 
-    @Override
     public void setProperty(String p_71328_1_, Object p_71328_2_)
     {
 
     }
 
-    @Override
     public void saveProperties()
     {
 
@@ -315,7 +288,7 @@ public class FakeDedicatedServer extends DedicatedServer
     }
 
     @Override
-    protected boolean convertFiles() throws IOException
+    protected boolean convertFiles()
     {
         return false;
     }
@@ -355,19 +328,17 @@ public class FakeDedicatedServer extends DedicatedServer
     }
 
     @Override
-    public void addServerStatsToSnooper(Snooper playerSnooper)
+    public void fillSnooper(Snooper playerSnooper)
     {
 
     }
 
-    @Override
     public boolean isSnooperEnabled()
     {
         return false;
     }
 
-    @Override
-    public void addPendingCommand(String p_71331_1_, ICommandSender p_71331_2_)
+    public void addPendingCommand(String p_71331_1_, ICommandSource p_71331_2_)
     {
         //this.pendingCommandList.add(new ServerCommand(p_71331_1_, p_71331_2_));
     }
@@ -384,9 +355,49 @@ public class FakeDedicatedServer extends DedicatedServer
 
     public void dispose()
     {
-        for (ServerWorld world : this.worlds)
+    }
+
+    private static IChunkStatusListenerFactory createListenerFactory()
+    {
+        return distance -> new IChunkStatusListener()
         {
-            net.minecraftforge.common.DimensionManager.setWorld(world.provider.getDimension(), null, this);
+            @Override
+            public void start(ChunkPos chunkPos) { }
+
+            @Override
+            public void statusChanged(ChunkPos chunkPos, ChunkStatus status) { }
+
+            @Override
+            public void stop() { }
+        };
+    }
+
+    private static class FakeProperties
+    {
+        private final Map<String, Object> properties = new HashMap<>();
+
+        public int getIntProperty(String key, int defaultValue)
+        {
+            Object value = properties.get(key);
+            return value instanceof Number ? ((Number) value).intValue() : defaultValue;
         }
+
+        public String getStringProperty(String key, String defaultValue)
+        {
+            Object value = properties.get(key);
+            return value instanceof String ? (String) value : defaultValue;
+        }
+
+        public boolean getBooleanProperty(String key, boolean defaultValue)
+        {
+            Object value = properties.get(key);
+            return value instanceof Boolean ? (Boolean) value : defaultValue;
+        }
+
+        public void setProperty(String key, Object value) { properties.put(key, value); }
+        public boolean hasProperty(String key) { return properties.containsKey(key); }
+        public void removeProperty(String key) { properties.remove(key); }
+        public void saveProperties() { }
+        public boolean tryConvert() { return true; }
     }
 }

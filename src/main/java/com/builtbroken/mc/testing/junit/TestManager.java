@@ -4,9 +4,9 @@ import com.builtbroken.mc.testing.junit.server.FakeDedicatedServer;
 import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.registry.Bootstrap;
 import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.common.DimensionManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -74,8 +74,6 @@ public class TestManager
         if (!worlds.containsKey(id))
         {
             final FakeWorldServer world = FakeWorldServer.newWorld(getServer(), id, name);
-            world.init();
-
             worlds.put(id, worldWrapper != null ? worldWrapper.apply(world) : world);
         }
     }
@@ -113,9 +111,6 @@ public class TestManager
         players.values().forEach(TestPlayer::reset);
         players.clear();
 
-        worlds.values().forEach(world -> {
-            DimensionManager.setWorld(world.provider.getDimension(), null, getServer());
-        });
         worlds.clear();
     }
 
@@ -130,7 +125,7 @@ public class TestManager
                 for (int y = 0; y < 256; y++)
                 {
                     pos.setPos(x, y, z);
-                    getWorld().setBlockToAir(pos);
+                    getWorld().setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
                 }
             }
         }

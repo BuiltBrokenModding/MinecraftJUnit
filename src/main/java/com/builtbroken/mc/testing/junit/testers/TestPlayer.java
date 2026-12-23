@@ -1,13 +1,11 @@
 package com.builtbroken.mc.testing.junit.testers;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.play.server.SPacketChangeGameState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.PlayerInteractionManager;
-import net.minecraft.stats.StatBase;
-import net.minecraft.util.EnumHand;
+import net.minecraft.stats.Stat;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
@@ -17,7 +15,6 @@ import com.mojang.authlib.GameProfile;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.util.LinkedList;
-import java.util.Map;
 import java.util.Queue;
 import java.util.UUID;
 
@@ -29,7 +26,7 @@ public class TestPlayer extends ServerPlayerEntity
 
     private static GameProfile PROFILE_DEFAULT = new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CAE76"), "[UNIT_TESTER]");
 
-    public final Queue<ImmutablePair<StatBase, Integer>> statsReceived = new LinkedList();
+    public final Queue<ImmutablePair<Stat<?>, Integer>> statsReceived = new LinkedList();
     public final Queue<ITextComponent> messages = new LinkedList();
 
     /**
@@ -51,12 +48,11 @@ public class TestPlayer extends ServerPlayerEntity
     }
 
     @Override
-    public void addStat(StatBase par1StatBase, int par2)
+    public void addStat(Stat<?> par1StatBase, int par2)
     {
         statsReceived.offer(new ImmutablePair(par1StatBase, par2));
     }
 
-    @Override
     public void openGui(Object mod, int modGuiId, World world, int x, int y, int z)
     {
 
@@ -69,7 +65,7 @@ public class TestPlayer extends ServerPlayerEntity
     }
 
     public String pollLastMessage() {
-        return messages.poll().getUnformattedText();
+        return messages.poll().getString();
     }
 
     @Override
@@ -80,7 +76,7 @@ public class TestPlayer extends ServerPlayerEntity
         if (gameType == GameType.SPECTATOR)
         {
             this.spawnShoulderEntities();
-            this.dismountRidingEntity();
+            this.stopRiding();
         }
         else
         {
@@ -102,7 +98,7 @@ public class TestPlayer extends ServerPlayerEntity
     public void reset()
     {
         this.setLocationAndAngles(0, 0, 0, 0, 0);
-        for (EntityEquipmentSlot slotIn : EntityEquipmentSlot.values())
+        for (EquipmentSlotType slotIn : EquipmentSlotType.values())
         {
             this.setItemStackToSlot(slotIn, ItemStack.EMPTY);
         }
