@@ -1,6 +1,6 @@
 package com.builtbroken.mc.testing.junit.world;
 
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.util.math.BlockPos;
@@ -34,7 +34,7 @@ public class AbstractFakeWorld extends World
 
     @Override
     @ParametersAreNonnullByDefault
-    public boolean setBlockState(BlockPos pos, IBlockState block, int flags)
+    public boolean setBlockState(BlockPos pos, BlockState block, int flags)
     {
         int x = pos.getX();
         int y = pos.getY();

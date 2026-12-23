@@ -1,12 +1,12 @@
 package com.builtbroken.mc.testing.junit.world;
 
 import com.builtbroken.mc.testing.junit.server.FakeDedicatedServer;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameType;
-import net.minecraft.world.WorldServer;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.storage.WorldInfo;
@@ -20,13 +20,13 @@ import java.util.function.BiConsumer;
  * Version of WorldServer for unit testing
  * Created by Dark on 9/3/2015.
  */
-public class FakeWorldServer extends WorldServer
+public class FakeWorldServer extends ServerWorld
 {
 
     public static File baseFolder = new File(new File("."), "out/test/FakeWorldWithServer/");
     File rootFolder;
 
-    public BiConsumer<BlockPos, IBlockState> setBlockCallback;
+    public BiConsumer<BlockPos, BlockState> setBlockCallback;
 
     public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID, WorldSettings settings)
     {
@@ -80,7 +80,7 @@ public class FakeWorldServer extends WorldServer
     }
 
     @Override
-    public boolean setBlockState(BlockPos pos, IBlockState newState, int flags)
+    public boolean setBlockState(BlockPos pos, BlockState newState, int flags)
     {
         if (setBlockCallback != null)
         {

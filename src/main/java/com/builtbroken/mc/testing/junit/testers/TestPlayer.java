@@ -1,6 +1,6 @@
 package com.builtbroken.mc.testing.junit.testers;
 
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.server.SPacketChangeGameState;
@@ -11,7 +11,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
+import net.minecraft.world.server.ServerWorld;
 
 import com.mojang.authlib.GameProfile;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * Version of the player designed for JUnit testing. Needs a server instance, server world, and profile data to be created.
  */
-public class TestPlayer extends EntityPlayerMP
+public class TestPlayer extends ServerPlayerEntity
 {
 
     private static GameProfile PROFILE_DEFAULT = new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CAE76"), "[UNIT_TESTER]");
@@ -39,13 +39,13 @@ public class TestPlayer extends EntityPlayerMP
      * @param world   - server world, needs its own dimID and needs to be registered
      * @param profile = profile data, UUID is not required but name is required
      */
-    public TestPlayer(MinecraftServer server, WorldServer world, GameProfile profile)
+    public TestPlayer(MinecraftServer server, ServerWorld world, GameProfile profile)
     {
         super(server, world, profile != null ? profile : PROFILE_DEFAULT, new PlayerInteractionManager(world));
     }
 
     @Deprecated
-    public TestPlayer(MinecraftServer server, WorldServer world)
+    public TestPlayer(MinecraftServer server, ServerWorld world)
     {
         super(server, world, PROFILE_DEFAULT, new PlayerInteractionManager(world));
     }

@@ -2,7 +2,7 @@ package com.builtbroken.tests.world;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
@@ -57,7 +57,7 @@ public class TestFakeWorld
         final BlockPos pos = new BlockPos(0, 0, 0);
         world.setBlockState(pos, Blocks.SAND.getDefaultState());
 
-        IBlockState blockState = world.getBlockState(pos);
+        BlockState blockState = world.getBlockState(pos);
         Block block = blockState.getBlock();
         Assertions.assertEquals(Blocks.SAND, block, "World.getBlockState() failed.");
     }

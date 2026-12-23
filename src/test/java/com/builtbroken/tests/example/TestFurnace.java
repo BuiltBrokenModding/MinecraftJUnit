@@ -4,7 +4,7 @@ import com.builtbroken.mc.testing.junit.TestManager;
 import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -72,7 +72,7 @@ public class TestFurnace
         world.setBlockState(BlockPos.ORIGIN, Blocks.FURNACE.getDefaultState());
 
         //Check block
-        final IBlockState state = world.getBlockState(BlockPos.ORIGIN);
+        final BlockState state = world.getBlockState(BlockPos.ORIGIN);
         final Block block = state.getBlock();
         Assertions.assertEquals(block, Blocks.FURNACE, "Should be a furnace.");
 
@@ -155,7 +155,7 @@ public class TestFurnace
         Assertions.assertTrue(player.getHeldItem(EnumHand.MAIN_HAND).isEmpty());
 
         //Check block
-        final IBlockState state = world.getBlockState(BlockPos.ORIGIN.up()); //Block should be 1 above dirt
+        final BlockState state = world.getBlockState(BlockPos.ORIGIN.up()); //Block should be 1 above dirt
         final Block block = state.getBlock();
         Assertions.assertEquals(block, Blocks.FURNACE, "Should be a furnace.");
     }

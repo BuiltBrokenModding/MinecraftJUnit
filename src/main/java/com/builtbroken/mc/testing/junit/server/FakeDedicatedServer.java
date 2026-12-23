@@ -19,7 +19,7 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameType;
-import net.minecraft.world.WorldServer;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -384,7 +384,7 @@ public class FakeDedicatedServer extends DedicatedServer
 
     public void dispose()
     {
-        for (WorldServer world : this.worlds)
+        for (ServerWorld world : this.worlds)
         {
             net.minecraftforge.common.DimensionManager.setWorld(world.provider.getDimension(), null, this);
         }
