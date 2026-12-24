@@ -48,8 +48,7 @@ class TestHopper
 	void testMovesItemsFromChestAboveToChestBelowOverMultipleTicks()
 	{
 		world.setBlockState(INPUT_CHEST_POS, Blocks.CHEST.getDefaultState());
-		world.setBlockState(HOPPER_POS,
-				Blocks.HOPPER.getDefaultState().with(HopperBlock.FACING, Direction.DOWN));
+		world.setBlockState(HOPPER_POS, Blocks.HOPPER.getDefaultState().with(HopperBlock.FACING, Direction.DOWN));
 		world.setBlockState(OUTPUT_CHEST_POS, Blocks.CHEST.getDefaultState());
 
 		ChestTileEntity inputChest = (ChestTileEntity) world.getTileEntity(INPUT_CHEST_POS);

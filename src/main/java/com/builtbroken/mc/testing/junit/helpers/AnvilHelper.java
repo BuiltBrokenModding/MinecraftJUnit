@@ -13,7 +13,8 @@ import net.minecraft.util.IWorldPosCallable;
 public final class AnvilHelper
 {
 	/**
-	 * Asserts that repairing or combining the input items produces the expected output.
+	 * Asserts that repairing or combining the input items produces the expected
+	 * output.
 	 *
 	 * @return the result produced by the anvil operation
 	 */
@@ -28,7 +29,8 @@ public final class AnvilHelper
 	 *
 	 * @return the result produced by the anvil operation
 	 */
-	public static ItemStack assertRenames(PlayerEntity player, ItemStack expectedOutput, ItemStack input, String newName)
+	public static ItemStack assertRenames(PlayerEntity player, ItemStack expectedOutput, ItemStack input,
+			String newName)
 	{
 		Objects.requireNonNull(newName, "newName");
 		return assertOutput(player, expectedOutput, input, ItemStack.EMPTY, newName);
@@ -54,9 +56,9 @@ public final class AnvilHelper
 		ItemStack actualOutput = anvil.getSlot(2).getStack().copy();
 		if (actualOutput.isEmpty() || !ItemStack.areItemStacksEqual(expectedOutput, actualOutput))
 		{
-			throw new AssertionError("Expected anvil output " + expectedOutput + " (damage " + expectedOutput.getDamage()
-					+ ", tag " + expectedOutput.getTag() + ") but got " + actualOutput + " (damage "
-					+ actualOutput.getDamage() + ", tag " + actualOutput.getTag() + ")");
+			throw new AssertionError("Expected anvil output " + expectedOutput + " (damage "
+					+ expectedOutput.getDamage() + ", tag " + expectedOutput.getTag() + ") but got " + actualOutput
+					+ " (damage " + actualOutput.getDamage() + ", tag " + actualOutput.getTag() + ")");
 		}
 		return actualOutput;
 	}

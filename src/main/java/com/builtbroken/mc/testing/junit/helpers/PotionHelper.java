@@ -11,7 +11,8 @@ import net.minecraft.potion.PotionBrewing;
 public final class PotionHelper
 {
 	/**
-	 * Asserts that brewing the input potion with the ingredient produces the expected output.
+	 * Asserts that brewing the input potion with the ingredient produces the
+	 * expected output.
 	 *
 	 * @return the result produced by the brewing conversion
 	 */

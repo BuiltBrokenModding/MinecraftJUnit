@@ -39,7 +39,8 @@ class TestDispenserHelper
 		testManager.tearDownTest();
 	}
 
-	// PMD does not account for the callback-driven assertion when analyzing local test data.
+	// PMD does not account for the callback-driven assertion when analyzing local
+	// test data.
 	@Test
 	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
 	void testDispensesFromWorldAndPosition()

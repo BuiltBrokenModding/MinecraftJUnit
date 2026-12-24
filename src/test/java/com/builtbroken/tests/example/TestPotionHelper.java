@@ -33,7 +33,8 @@ class TestPotionHelper
 	void testFailsWhenNoBrewingConversionMatches()
 	{
 		Assertions.assertThrows(AssertionError.class,
-				() -> PotionHelper.assertBrews(PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.WATER),
+				() -> PotionHelper.assertBrews(
+						PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.WATER),
 						PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.WATER),
 						new ItemStack(Items.BARRIER)));
 	}
@@ -41,9 +42,10 @@ class TestPotionHelper
 	@Test
 	void testUnexpectedPotionOutputFails()
 	{
-		Assertions.assertThrows(AssertionError.class, () -> PotionHelper.assertBrews(
-				PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.MUNDANE),
-				PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.WATER),
-				new ItemStack(Items.NETHER_WART)));
+		Assertions.assertThrows(AssertionError.class,
+				() -> PotionHelper.assertBrews(
+						PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.MUNDANE),
+						PotionUtils.addPotionToItemStack(new ItemStack(Items.POTION), Potions.WATER),
+						new ItemStack(Items.NETHER_WART)));
 	}
 }

@@ -54,3 +54,15 @@ AnvilHelper.assertRenames(player, namedItem, inputItem, "My Item");
 ```
 
 Load the mod and register its recipe serializers before loading its recipes. The package form searches the selected class's class loader for `data/<namespace>/recipes` resources in folders and JARs.
+
+## Testing container interactions
+
+`ContainerTestHelper` supports server-side slot setup and assertions, repeated slot checks after a caller-supplied tick action, and shift-click simulation through the container's quick-move path. Slot indices and expected transfer destinations remain specific to the container under test; verify the affected source and destination slots with `assertSlot` after `shiftClick`. This does not automate rendered client screens.
+
+```java
+ContainerTestHelper.setSlot(container, 0, inputStack);
+ContainerTestHelper.assertSlotAfterTicks(container, 0, expectedStack, 20, () -> tile.tick());
+ContainerTestHelper.shiftClick(container, player, 0);
+ContainerTestHelper.assertSlot(container, 0, ItemStack.EMPTY);
+ContainerTestHelper.assertSlot(container, destinationSlot, expectedStack);
+```

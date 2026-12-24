@@ -15,7 +15,8 @@ import net.minecraft.world.World;
 public final class DispenserHelper
 {
 	/**
-	 * Asserts that a dispenser behavior produces the expected stack at the given world position.
+	 * Asserts that a dispenser behavior produces the expected stack at the given
+	 * world position.
 	 *
 	 * @return the stack returned by the dispenser behavior
 	 */
@@ -28,7 +29,8 @@ public final class DispenserHelper
 	}
 
 	/**
-	 * Asserts that a dispenser behavior produces the expected stack for the given block source.
+	 * Asserts that a dispenser behavior produces the expected stack for the given
+	 * block source.
 	 *
 	 * @return the stack returned by the dispenser behavior
 	 */
