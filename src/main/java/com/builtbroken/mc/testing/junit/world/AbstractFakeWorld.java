@@ -23,6 +23,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 import java.util.Collections;
 import java.util.List;
@@ -34,6 +36,7 @@ public class AbstractFakeWorld extends World
 {
     public boolean debugInfo = true;
     public Logger logger;
+    private final Map<Integer, Entity> entitiesById = new HashMap<>();
     private final ITickList<Block> pendingBlockTicks = new EmptyTickList<>();
     private final ITickList<Fluid> pendingFluidTicks = new EmptyTickList<>();
 
@@ -52,9 +55,21 @@ public class AbstractFakeWorld extends World
     }
 
     @Override
-    public Entity getEntityByID(int p_73045_1_)
+    public boolean addEntity(Entity entity)
     {
-        return null;
+        if (entity == null)
+        {
+            return false;
+        }
+
+        entitiesById.put(entity.getEntityId(), entity);
+        return true;
+    }
+
+    @Override
+    public Entity getEntityByID(int entityId)
+    {
+        return entitiesById.get(entityId);
     }
 
     protected void debug(String msg)

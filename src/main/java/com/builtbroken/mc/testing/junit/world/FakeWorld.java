@@ -1,6 +1,5 @@
 package com.builtbroken.mc.testing.junit.world;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.world.GameType;
 import net.minecraft.world.WorldSettings;
@@ -23,12 +22,5 @@ public class FakeWorld extends AbstractFakeWorld
         WorldInfo worldInfo = new WorldInfo(settings, name);
         FakeWorldSaveHandler handler = new FakeWorldSaveHandler(worldInfo);
         return new FakeWorld(handler, settings, new FakeWorldProvider(), false);
-    }
-
-
-    @Override
-    public Entity getEntityByID(int p_73045_1_)
-    {
-        return null;
     }
 }

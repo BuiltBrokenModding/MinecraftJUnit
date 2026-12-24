@@ -4,6 +4,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.ChestTileEntity;
 import net.minecraft.util.Direction;
@@ -35,6 +38,16 @@ public class TestFakeWorld
     public void testCreation()
     {
         Assertions.assertNotNull(world, "Failed to create world.");
+    }
+
+    @Test
+    public void testEntityLookupByRuntimeId()
+    {
+        Entity entity = new BatEntity(EntityType.BAT, world);
+        Assertions.assertTrue(world.addEntity(entity));
+
+        Assertions.assertSame(entity, world.getEntityByID(entity.getEntityId()));
+        Assertions.assertNull(world.getEntityByID(-1));
     }
 
     @Test
