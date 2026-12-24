@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Bootstrap;
 
 /** Created by Dark(DarkGuardsman, Robert) on 12/31/2019. */
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 public class TestManager
 {
 	private final Map<Integer, FakeWorldServer> worlds = new HashMap<>();
@@ -69,6 +70,7 @@ public class TestManager
 		return worlds.get(id);
 	}
 
+	@SuppressWarnings("PMD.CloseResource")
 	public void initWorld(int id)
 	{
 		if (!worlds.containsKey(id))
@@ -114,6 +116,7 @@ public class TestManager
 		worlds.clear();
 	}
 
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
 	public void clearCenterChunk()
 	{
 		// Clear chunk to make sure each test is valid

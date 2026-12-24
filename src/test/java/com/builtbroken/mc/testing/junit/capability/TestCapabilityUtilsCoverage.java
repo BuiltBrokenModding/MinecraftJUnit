@@ -3,10 +3,10 @@ package com.builtbroken.mc.testing.junit.capability;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestCapabilityUtilsCoverage
+class TestCapabilityUtilsCoverage
 {
 	@Test
-	public void testCapabilityLookupErrorPaths()
+	void testCapabilityLookupErrorPaths()
 	{
 		Assertions.assertThrows(IllegalStateException.class,
 				() -> CapabilityUtils.getCapabilityForClass(UnregisteredCapability.class, "missingProvidersField"));

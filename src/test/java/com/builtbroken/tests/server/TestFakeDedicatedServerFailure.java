@@ -9,10 +9,13 @@ import net.minecraft.util.registry.Bootstrap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestFakeDedicatedServerFailure
+class TestFakeDedicatedServerFailure
 {
 	@Test
-	public void testInitializationFailureIsNotReportedAsSuccess()
+	// FakeDedicatedServer.dispose() is intentionally a no-op; close() invokes real
+	// server shutdown.
+	@SuppressWarnings("PMD.CloseResource")
+	void testInitializationFailureIsNotReportedAsSuccess()
 	{
 		Bootstrap.register();
 		Consumer<String> previousHandler = FakeDedicatedServer.exceptionHandler;
@@ -21,10 +24,16 @@ public class TestFakeDedicatedServerFailure
 		try
 		{
 			FakeDedicatedServer server = new FailingFakeDedicatedServer();
-
-			Assertions.assertFalse(server.init());
-			Assertions.assertEquals("Failed to setup dedicated server due to error: Expected initialization failure",
-					reportedError.get());
+			try
+			{
+				Assertions.assertFalse(server.init());
+				Assertions.assertEquals(
+						"Failed to setup dedicated server due to error: Expected initialization failure",
+						reportedError.get());
+			} finally
+			{
+				server.dispose();
+			}
 		} finally
 		{
 			FakeDedicatedServer.exceptionHandler = previousHandler;
@@ -32,7 +41,8 @@ public class TestFakeDedicatedServerFailure
 	}
 
 	@Test
-	public void testInitializationFailurePropagatesErrorHandlerException()
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
+	void testInitializationFailurePropagatesErrorHandlerException()
 	{
 		Bootstrap.register();
 		Consumer<String> previousHandler = FakeDedicatedServer.exceptionHandler;
@@ -54,7 +64,8 @@ public class TestFakeDedicatedServerFailure
 	}
 
 	@Test
-	public void testConstructorDoesNotStopUnrelatedServerNamedThread() throws InterruptedException
+	@SuppressWarnings("PMD.CloseResource")
+	void testConstructorDoesNotStopUnrelatedServerNamedThread() throws InterruptedException
 	{
 		CountDownLatch releaseThread = new CountDownLatch(1);
 		Thread unrelatedThread = new Thread(() ->

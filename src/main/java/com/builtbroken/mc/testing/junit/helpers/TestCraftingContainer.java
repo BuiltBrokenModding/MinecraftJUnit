@@ -5,6 +5,7 @@ import net.minecraft.inventory.container.Container;
 import net.minecraft.inventory.container.ContainerType;
 import net.minecraft.item.ItemStack;
 
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 final class TestCraftingContainer extends Container
 {
 	private final PlayerEntity player;
@@ -22,6 +23,7 @@ final class TestCraftingContainer extends Container
 	}
 
 	@Override
+	@SuppressWarnings("PMD.CompareObjectsWithEquals")
 	public boolean canInteractWith(PlayerEntity player)
 	{
 		return this.player == player;

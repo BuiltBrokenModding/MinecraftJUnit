@@ -13,42 +13,51 @@ import net.minecraft.world.chunk.listener.IChunkStatusListenerFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestFakeDedicatedServerFullCoverage
+class TestFakeDedicatedServerFullCoverage
 {
+	private static final String NUMBER_PROPERTY = "number";
+	private static final String TEXT_PROPERTY = "text";
+	private static final String FLAG_PROPERTY = "flag";
+	private static final String DEFAULT_VALUE = "default";
+	private static final String DIFFICULTY_PROPERTY = "difficulty";
+	private static final String IGNORED_PROPERTY = "ignored";
+
 	@Test
-	public void testFakePropertiesTypeChecksAndMutation()
+	void testFakePropertiesTypeChecksAndMutation()
 	{
 		FakeDedicatedServer.FakeProperties properties = new FakeDedicatedServer.FakeProperties();
-		Assertions.assertEquals(7, properties.getIntProperty("number", 7));
-		Assertions.assertEquals("default", properties.getStringProperty("text", "default"));
-		Assertions.assertTrue(properties.getBooleanProperty("flag", true));
+		Assertions.assertEquals(7, properties.getIntProperty(NUMBER_PROPERTY, 7));
+		Assertions.assertEquals(DEFAULT_VALUE, properties.getStringProperty(TEXT_PROPERTY, DEFAULT_VALUE));
+		Assertions.assertTrue(properties.getBooleanProperty(FLAG_PROPERTY, true));
 
-		properties.setProperty("number", Integer.valueOf(4));
-		properties.setProperty("text", "value");
-		properties.setProperty("flag", Boolean.FALSE);
-		Assertions.assertEquals(4, properties.getIntProperty("number", 7));
-		Assertions.assertEquals("value", properties.getStringProperty("text", "default"));
-		Assertions.assertFalse(properties.getBooleanProperty("flag", true));
-		Assertions.assertTrue(properties.hasProperty("number"));
-		properties.removeProperty("number");
-		Assertions.assertFalse(properties.hasProperty("number"));
+		properties.setProperty(NUMBER_PROPERTY, Integer.valueOf(4));
+		properties.setProperty(TEXT_PROPERTY, "value");
+		properties.setProperty(FLAG_PROPERTY, Boolean.FALSE);
+		Assertions.assertEquals(4, properties.getIntProperty(NUMBER_PROPERTY, 7));
+		Assertions.assertEquals("value", properties.getStringProperty(TEXT_PROPERTY, DEFAULT_VALUE));
+		Assertions.assertFalse(properties.getBooleanProperty(FLAG_PROPERTY, true));
+		Assertions.assertTrue(properties.hasProperty(NUMBER_PROPERTY));
+		properties.removeProperty(NUMBER_PROPERTY);
+		Assertions.assertFalse(properties.hasProperty(NUMBER_PROPERTY));
 
-		properties.setProperty("number", "wrong type");
-		properties.setProperty("text", Integer.valueOf(4));
-		properties.setProperty("flag", "wrong type");
-		Assertions.assertEquals(7, properties.getIntProperty("number", 7));
-		Assertions.assertEquals("default", properties.getStringProperty("text", "default"));
-		Assertions.assertTrue(properties.getBooleanProperty("flag", true));
+		properties.setProperty(NUMBER_PROPERTY, "wrong type");
+		properties.setProperty(TEXT_PROPERTY, Integer.valueOf(4));
+		properties.setProperty(FLAG_PROPERTY, "wrong type");
+		Assertions.assertEquals(7, properties.getIntProperty(NUMBER_PROPERTY, 7));
+		Assertions.assertEquals(DEFAULT_VALUE, properties.getStringProperty(TEXT_PROPERTY, DEFAULT_VALUE));
+		Assertions.assertTrue(properties.getBooleanProperty(FLAG_PROPERTY, true));
 		properties.saveProperties();
 		Assertions.assertTrue(properties.tryConvert());
 	}
 
 	@Test
-	public void testInitUsesConfiguredValuesAndClampsSettings()
+	@SuppressWarnings(
+	{"PMD.CloseResource", "PMD.DataflowAnomalyAnalysis"})
+	void testInitUsesConfiguredValuesAndClampsSettings()
 	{
 		Bootstrap.register();
 		FakeDedicatedServer.FakeProperties lowSettings = new FakeDedicatedServer.FakeProperties();
-		lowSettings.setProperty("difficulty", Integer.valueOf(-4));
+		lowSettings.setProperty(DIFFICULTY_PROPERTY, Integer.valueOf(-4));
 		lowSettings.setProperty("max-build-height", Integer.valueOf(300));
 		lowSettings.setProperty("server-ip", "localhost");
 		lowSettings.setProperty("level-seed", "123");
@@ -56,34 +65,33 @@ public class TestFakeDedicatedServerFullCoverage
 		lowSettings.setProperty("enable-rcon", Boolean.TRUE);
 		ConfiguredFakeServer lowServer = new ConfiguredFakeServer("server-low-settings", lowSettings, -1);
 		Assertions.assertTrue(lowServer.init());
-		Assertions.assertEquals(0, lowSettings.getIntProperty("difficulty", -1));
+		Assertions.assertEquals(0, lowSettings.getIntProperty(DIFFICULTY_PROPERTY, -1));
 		Assertions.assertEquals(256, lowServer.getBuildLimit());
 
 		FakeDedicatedServer.FakeProperties highSettings = new FakeDedicatedServer.FakeProperties();
-		highSettings.setProperty("difficulty", Integer.valueOf(8));
+		highSettings.setProperty(DIFFICULTY_PROPERTY, Integer.valueOf(8));
 		highSettings.setProperty("max-build-height", Integer.valueOf(32));
 		highSettings.setProperty("level-seed", "not-a-number");
 		ConfiguredFakeServer highServer = new ConfiguredFakeServer("server-high-settings", highSettings, 25565);
 		Assertions.assertTrue(highServer.init());
-		Assertions.assertEquals(3, highSettings.getIntProperty("difficulty", -1));
+		Assertions.assertEquals(3, highSettings.getIntProperty(DIFFICULTY_PROPERTY, -1));
 		Assertions.assertEquals(64, highServer.getBuildLimit());
 
 		FakeDedicatedServer.FakeProperties zeroSeedSettings = new FakeDedicatedServer.FakeProperties();
-		zeroSeedSettings.setProperty("difficulty", Integer.valueOf(3));
+		zeroSeedSettings.setProperty(DIFFICULTY_PROPERTY, Integer.valueOf(3));
 		zeroSeedSettings.setProperty("level-seed", "0");
 		ConfiguredFakeServer zeroSeedServer = new ConfiguredFakeServer("server-zero-seed", zeroSeedSettings, 25565);
 		Assertions.assertTrue(zeroSeedServer.init());
 
-		FakeDedicatedServer.FakeProperties failedConversion = new FakeDedicatedServer.FakeProperties()
-		{
-			@Override
-			public boolean tryConvert()
-			{
-				return false;
-			}
-		};
-		ConfiguredFakeServer failedServer = new ConfiguredFakeServer("server-conversion-failure", failedConversion,
-				25565);
+		ConfiguredFakeServer failedServer = new ConfiguredFakeServer("server-conversion-failure",
+				new FakeDedicatedServer.FakeProperties()
+				{
+					@Override
+					public boolean tryConvert()
+					{
+						return false;
+					}
+				}, 25565);
 		Assertions.assertFalse(failedServer.init());
 
 		lowServer.dispose();
@@ -93,7 +101,8 @@ public class TestFakeDedicatedServerFullCoverage
 	}
 
 	@Test
-	public void testDefaultExceptionHandlerAndServerNoOpMethods()
+	@SuppressWarnings("PMD.CloseResource")
+	void testDefaultExceptionHandlerAndServerNoOpMethods()
 	{
 		Bootstrap.register();
 		Consumer<String> previousHandler = FakeDedicatedServer.exceptionHandler;
@@ -102,14 +111,14 @@ public class TestFakeDedicatedServerFullCoverage
 		try
 		{
 			Assertions.assertThrows(RuntimeException.class, () -> new ExplodingFakeServer().init());
-			Assertions.assertEquals(12, server.getIntProperty("ignored", 12));
-			Assertions.assertEquals("fallback", server.getStringProperty("ignored", "fallback"));
-			Assertions.assertTrue(server.getBooleanProperty("ignored", true));
-			server.setProperty("ignored", "value");
+			Assertions.assertEquals(12, server.getIntProperty(IGNORED_PROPERTY, 12));
+			Assertions.assertEquals("fallback", server.getStringProperty(IGNORED_PROPERTY, "fallback"));
+			Assertions.assertTrue(server.getBooleanProperty(IGNORED_PROPERTY, true));
+			server.setProperty(IGNORED_PROPERTY, "value");
 			Assertions.assertFalse(server.convertFilesForTesting());
 			server.setPlayerIdleTimeout(20);
 			server.fillSnooper((Snooper) null);
-			server.addPendingCommand("ignored", (ICommandSource) null);
+			server.addPendingCommand(IGNORED_PROPERTY, (ICommandSource) null);
 			server.executePendingCommands();
 			server.saveProperties();
 			Assertions.assertNull(server.addServerInfoToCrashReport((CrashReport) null));

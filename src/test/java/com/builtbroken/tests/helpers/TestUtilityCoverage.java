@@ -15,10 +15,10 @@ import net.minecraft.util.text.StringTextComponent;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestUtilityCoverage
+class TestUtilityCoverage
 {
 	@Test
-	public void testReflectionHelpersSetFieldsAndReportFailures() throws Exception
+	void testReflectionHelpersSetFieldsAndReportFailures() throws Exception
 	{
 		ReflectionTarget target = new ReflectionTarget();
 		Field finalField = ReflectionTarget.class.getDeclaredField("finalValue");
@@ -39,7 +39,7 @@ public class TestUtilityCoverage
 	}
 
 	@Test
-	public void testCapabilityLookupAndSetupCallbacks()
+	void testCapabilityLookupAndSetupCallbacks()
 	{
 		Assertions.assertNull(CapabilityUtils.getCapabilityForClass(UnregisteredCapability.class));
 
@@ -52,7 +52,7 @@ public class TestUtilityCoverage
 	}
 
 	@Test
-	public void testDummyCommandSenderAccessorsAndDefaults()
+	void testDummyCommandSenderAccessorsAndDefaults()
 	{
 		DummyCommandSender sender = new DummyCommandSender();
 		sender.position = new Vec3d(1.0, 2.0, 3.0);
@@ -72,7 +72,7 @@ public class TestUtilityCoverage
 	}
 
 	@Test
-	public void testDummyCommandSenderCanUseTestManager()
+	void testDummyCommandSenderCanUseTestManager()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("dummy-command-sender", Assertions::fail);
@@ -90,6 +90,7 @@ public class TestUtilityCoverage
 	private static class ReflectionTarget
 	{
 		private String value = "initial";
+		@SuppressWarnings("PMD.UnusedPrivateField")
 		private final String finalValue = "constant";
 		private static String staticValue = "static";
 	}

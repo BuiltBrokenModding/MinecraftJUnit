@@ -55,26 +55,29 @@ public class ModRegistry
 			throw new IllegalArgumentException("Item is already registered to " + name);
 		}
 
-		BlockItem itemBlock = null;
 		if (itemclass != null)
 		{
-			try
-			{
-				Constructor<? extends BlockItem> constructor = itemclass.getConstructor(Block.class,
-						Item.Properties.class);
-				itemBlock = constructor.newInstance(block, new Item.Properties());
-			} catch (ReflectiveOperationException e)
-			{
-				throw new IllegalArgumentException(
-						"Could not construct block item " + itemclass.getName() + " for " + name, e);
-			}
+			BlockItem itemBlock = createBlockItem(block, itemclass, name);
+			Registry.register(Registry.BLOCK, location, block);
+			Registry.register(Registry.ITEM, location, itemBlock);
+		} else
+		{
+			Registry.register(Registry.BLOCK, location, block);
 		}
 
-		Registry.register(Registry.BLOCK, location, block);
-		if (itemBlock != null)
-		{
-			Registry.register(Registry.ITEM, location, itemBlock);
-		}
 		return (B) Registry.BLOCK.getOrDefault(location);
+	}
+
+	private static BlockItem createBlockItem(Block block, Class<? extends BlockItem> itemclass, String name)
+	{
+		try
+		{
+			Constructor<? extends BlockItem> constructor = itemclass.getConstructor(Block.class, Item.Properties.class);
+			return constructor.newInstance(block, new Item.Properties());
+		} catch (ReflectiveOperationException e)
+		{
+			throw new IllegalArgumentException("Could not construct block item " + itemclass.getName() + " for " + name,
+					e);
+		}
 	}
 }

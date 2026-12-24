@@ -24,14 +24,21 @@ public class FakeChunk extends Chunk
 	}
 
 	@Override
+	@SuppressWarnings("PMD.GuardLogStatement")
 	public void removeTileEntity(BlockPos pos)
 	{
-		debug("removeTileEntity(" + pos + ")");
+		if (isDebugLoggingEnabled())
+		{
+			debug("removeTileEntity(" + pos + ")");
+		}
 
 		if (this.loaded)
 		{
 			TileEntity tileentity = this.getTileEntityMap().remove(pos);
-			debug(" removed tile = " + tileentity);
+			if (isDebugLoggingEnabled())
+			{
+				debug(" removed tile = " + tileentity);
+			}
 			if (tileentity != null)
 			{
 				tileentity.remove();
@@ -48,9 +55,15 @@ public class FakeChunk extends Chunk
 
 	protected void debug(String msg)
 	{
-		if (getWorld() instanceof AbstractFakeWorld && ((AbstractFakeWorld) getWorld()).debugInfo)
+		if (isDebugLoggingEnabled())
 		{
 			((AbstractFakeWorld) getWorld()).logger.info(this + " " + msg);
 		}
+	}
+
+	private boolean isDebugLoggingEnabled()
+	{
+		return getWorld() instanceof AbstractFakeWorld && ((AbstractFakeWorld) getWorld()).debugInfo
+				&& ((AbstractFakeWorld) getWorld()).logger.isInfoEnabled();
 	}
 }

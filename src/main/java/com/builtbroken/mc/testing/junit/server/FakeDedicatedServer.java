@@ -8,7 +8,6 @@ import java.net.Proxy;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
@@ -24,8 +23,6 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.GameType;
-import net.minecraft.world.WorldType;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import net.minecraft.world.chunk.listener.IChunkStatusListenerFactory;
@@ -35,6 +32,10 @@ import org.apache.logging.log4j.Logger;
 
 public class FakeDedicatedServer extends DedicatedServer
 {
+	private static final String DIFFICULTY_PROPERTY = "difficulty";
+	private static final int DEFAULT_DIFFICULTY = 1;
+	private static final int MIN_DIFFICULTY = 0;
+	private static final int MAX_DIFFICULTY = 3;
 	static final Consumer<String> DEFAULT_EXCEPTION_HANDLER = message ->
 	{
 		throw new RuntimeException(message);
@@ -50,6 +51,8 @@ public class FakeDedicatedServer extends DedicatedServer
 
 	private static final File CACHE = new File("usercache.json");
 
+	@SuppressWarnings(
+	{"PMD.AvoidUsingHardCodedIP", "PMD.ConstructorCallsOverridableMethod"})
 	public FakeDedicatedServer(File file)
 	{
 		super(file, new ServerPropertiesProvider(new File(file, "server.properties").toPath()),
@@ -60,6 +63,7 @@ public class FakeDedicatedServer extends DedicatedServer
 
 		this.setHostname("127.0.0.1");
 		this.setServerPort(25565);
+		// Keep the legacy virtual getter calls made during fake-server initialization.
 		this.isCommandBlockEnabled();
 		this.getOpPermissionLevel();
 		this.isSnooperEnabled();
@@ -67,6 +71,7 @@ public class FakeDedicatedServer extends DedicatedServer
 	}
 
 	@Override
+	@SuppressWarnings("PMD.AvoidUsingHardCodedIP")
 	public boolean init()
 	{
 		try
@@ -96,143 +101,36 @@ public class FakeDedicatedServer extends DedicatedServer
 			this.setForceGamemode(settings.getBooleanProperty("force-gamemode", false));
 			this.setPlayerIdleTimeout(settings.getIntProperty("player-idle-timeout", 0));
 
-			if (settings.getIntProperty("difficulty", 1) < 0)
+			if (settings.getIntProperty(DIFFICULTY_PROPERTY, DEFAULT_DIFFICULTY) < MIN_DIFFICULTY)
 			{
-				settings.setProperty("difficulty", Integer.valueOf(0));
-			} else if (settings.getIntProperty("difficulty", 1) > 3)
+				settings.setProperty(DIFFICULTY_PROPERTY, Integer.valueOf(MIN_DIFFICULTY));
+			} else if (settings.getIntProperty(DIFFICULTY_PROPERTY, DEFAULT_DIFFICULTY) > MAX_DIFFICULTY)
 			{
-				settings.setProperty("difficulty", Integer.valueOf(3));
+				settings.setProperty(DIFFICULTY_PROPERTY, Integer.valueOf(MAX_DIFFICULTY));
 			}
-
-			// this.canSpawnStructures = settings.getBooleanProperty("generate-structures",
-			// true);
-			int i = settings.getIntProperty("gamemode", GameType.SURVIVAL.getID());
-			// this.gameType = WorldSettings.getGameTypeById(i);
-			// LOGGER.info("Default game type: {}", (Object)this.gameType);
-			// InetAddress inetaddress = null;
-
-			if (!this.getServerHostname().isEmpty())
-			{
-				// inetaddress = InetAddress.getByName(this.getServerHostname());
-			}
-
-			if (this.getServerPort() < 0)
-			{
-				// this.setServerPort(settings.getIntProperty("server-port", 25565));
-			}
-
-			// LOGGER.info("Generating keypair");
-			// this.setKeyPair(CryptManager.generateKeyPair());
-			// LOGGER.info("Starting Minecraft server on {}:{}",
-			// this.getServerHostname().isEmpty()
-			// ? "*" : this.getServerHostname(), Integer.valueOf(this.getServerPort()));
-
-			// try
-			{
-				// this.getNetworkSystem().addEndpoint(inetaddress, this.getServerPort());
-			}
-			// catch (IOException ioexception)
-			{
-				// LOGGER.warn("**** FAILED TO BIND TO PORT!");
-				// LOGGER.warn("The exception was: {}", (Object)ioexception.toString());
-				// LOGGER.warn("Perhaps a server is already running on that port?");
-				// return false;
-			}
-
-			// if (!this.isServerInOnlineMode())
-			// {
-			// LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
-			// LOGGER.warn("The server will make no attempt to authenticate usernames.
-			// Beware.");
-			// LOGGER.warn("While this makes the game possible to play without internet
-			// access, it
-			// also opens up the ability for hackers to connect with any username they
-			// choose.");
-			// LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the
-			// server.properties
-			// file.");
-			// }
-
-			// if (this.convertFiles())
-			// {
-			// this.getPlayerProfileCache().save();
-			// }
 
 			if (!settings.tryConvert())
 			{
 				return false;
 			} else
 			{
-				// net.minecraftforge.fml.common.FMLCommonHandler.instance().onServerStarted();
-				// this.setPlayerList(new FakeDedicatedPlayerList(this));
-				long j = System.nanoTime();
-
-				String s = settings.getStringProperty("level-seed", "");
-				String s1 = settings.getStringProperty("level-type", "DEFAULT");
-				String s2 = settings.getStringProperty("generator-settings", "");
-				long k = (new Random()).nextLong();
-
-				if (!s.isEmpty())
-				{
-					try
-					{
-						long l = Long.parseLong(s);
-
-						if (l != 0L)
-						{
-							k = l;
-						}
-					} catch (NumberFormatException var16)
-					{
-						k = (long) s.hashCode();
-					}
-				}
-
-				WorldType worldtype = WorldType.DEFAULT;
-
 				this.isCommandBlockEnabled();
 				this.getOpPermissionLevel();
 				this.isSnooperEnabled();
 				this.getNetworkCompressionThreshold();
+				// net.minecraftforge.fml.common.FMLCommonHandler.instance().onServerStarted();
+				// this.setPlayerList(new FakeDedicatedPlayerList(this));
 				this.setBuildLimit(settings.getIntProperty("max-build-height", 256));
 				this.setBuildLimit((this.getBuildLimit() + 8) / 16 * 16);
 				this.setBuildLimit(MathHelper.clamp(this.getBuildLimit(), 64, 256));
 				settings.setProperty("max-build-height", Integer.valueOf(this.getBuildLimit()));
-				// TileEntitySkull.setProfileCache(this.getPlayerProfileCache());
-				// TileEntitySkull.setSessionService(this.getMinecraftSessionService());
 				PlayerProfileCache.setOnlineMode(false);
-				// if
-				// (!net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerAboutToStart(this))
-				// return false;
-				// LOGGER.info("Preparing level \"{}\"", (Object) this.getFolderName());
-				// this.loadAllWorlds(this.getFolderName(), this.getFolderName(), k, worldtype,
-				// s2);
-				long i1 = System.nanoTime() - j;
-				String s3 = String.format("%.3fs", (double) i1 / 1.0E9D);
-				// LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", (Object) s3);
-
-				if (settings.getBooleanProperty("enable-query", false))
-				{
-					// LOGGER.info("Starting GS4 status listener");
-					// this.rconQueryThread = new RConThreadQuery(this);
-					// this.rconQueryThread.startThread();
-				}
-
-				if (settings.getBooleanProperty("enable-rcon", false))
-				{
-					// LOGGER.info("Starting remote control listener");
-					// this.rconThread = new RConThreadMain(this);
-					// this.rconThread.startThread();
-				}
 
 				Items.AIR.fillItemGroup(ItemGroup.SEARCH, NonNullList.create());
-				// <3 you Grum for this, saves us ~30 patch files! --^
-				// return
-				// net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerStarting(this);
 			}
 		} catch (Exception e)
 		{
-			e.printStackTrace();
+			logger.error("Failed to setup fake server", e);
 			exceptionHandler.accept("Failed to setup dedicated server due to error: " + e.getMessage());
 			return false;
 		}
@@ -262,6 +160,7 @@ public class FakeDedicatedServer extends DedicatedServer
 	{
 	}
 
+	@Override
 	public int getOpPermissionLevel()
 	{
 		return 4;

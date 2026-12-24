@@ -10,25 +10,26 @@ import net.minecraft.util.registry.Registry;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestModRegistry
+class TestModRegistry
 {
+	private static final String MOD_ID = "minecraftjunit";
 	@Test
-	public void testInvalidBlockItemDoesNotPartiallyRegisterBlock()
+	void testInvalidBlockItemDoesNotPartiallyRegisterBlock()
 	{
-		ResourceLocation id = new ResourceLocation("minecraftjunit", "invalid_item_block");
-		Block block = new Block(Block.Properties.create(Material.ROCK));
+		ResourceLocation id = new ResourceLocation(MOD_ID, "invalid_item_block");
 
 		Assertions.assertThrows(IllegalArgumentException.class,
-				() -> ModRegistry.registerBlock(block, MissingPropertiesConstructor.class, id.toString()));
+				() -> ModRegistry.registerBlock(new Block(Block.Properties.create(Material.ROCK)),
+						MissingPropertiesConstructor.class, id.toString()));
 
 		Assertions.assertFalse(Registry.BLOCK.containsKey(id));
 		Assertions.assertFalse(Registry.ITEM.containsKey(id));
 	}
 
 	@Test
-	public void testRegistersBlockAndDefaultBlockItem()
+	void testRegistersBlockAndDefaultBlockItem()
 	{
-		ResourceLocation id = new ResourceLocation("minecraftjunit", "coverage_default_item");
+		ResourceLocation id = new ResourceLocation(MOD_ID, "coverage_default_item");
 		Block block = new Block(Block.Properties.create(Material.ROCK));
 
 		Assertions.assertSame(block, ModRegistry.registerBlock(block, id.toString()));
@@ -37,9 +38,9 @@ public class TestModRegistry
 	}
 
 	@Test
-	public void testRegistersBlockWithoutItem()
+	void testRegistersBlockWithoutItem()
 	{
-		ResourceLocation id = new ResourceLocation("minecraftjunit", "coverage_no_item");
+		ResourceLocation id = new ResourceLocation(MOD_ID, "coverage_no_item");
 		Block block = new Block(Block.Properties.create(Material.ROCK));
 
 		Assertions.assertSame(block, ModRegistry.registerBlock(block, null, id.toString()));
@@ -48,14 +49,14 @@ public class TestModRegistry
 	}
 
 	@Test
-	public void testRejectsDuplicateBlockAndItemIds()
+	void testRejectsDuplicateBlockAndItemIds()
 	{
-		ResourceLocation blockId = new ResourceLocation("minecraftjunit", "coverage_duplicate_block");
+		ResourceLocation blockId = new ResourceLocation(MOD_ID, "coverage_duplicate_block");
 		ModRegistry.registerBlock(new Block(Block.Properties.create(Material.ROCK)), null, blockId.toString());
 		Assertions.assertThrows(IllegalArgumentException.class, () -> ModRegistry
 				.registerBlock(new Block(Block.Properties.create(Material.ROCK)), null, blockId.toString()));
 
-		ResourceLocation itemId = new ResourceLocation("minecraftjunit", "coverage_duplicate_item");
+		ResourceLocation itemId = new ResourceLocation(MOD_ID, "coverage_duplicate_item");
 		Registry.register(Registry.ITEM, itemId, new Item(new Item.Properties()));
 		Assertions.assertThrows(IllegalArgumentException.class, () -> ModRegistry
 				.registerBlock(new Block(Block.Properties.create(Material.ROCK)), BlockItem.class, itemId.toString()));

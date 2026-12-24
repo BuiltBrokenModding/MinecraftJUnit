@@ -7,10 +7,13 @@ import net.minecraft.util.registry.Bootstrap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestFakeDedicatedServer
+class TestFakeDedicatedServer
 {
 	@Test
-	public void testInitializationConfiguresFakeServerWithoutLoadingWorlds()
+	// FakeDedicatedServer.dispose() is intentionally a no-op; close() invokes real
+	// server shutdown.
+	@SuppressWarnings("PMD.CloseResource")
+	void testInitializationConfiguresFakeServerWithoutLoadingWorlds()
 	{
 		Bootstrap.register();
 		FakeDedicatedServer server = new FakeDedicatedServer(new File("out/test/server-initialization"));
@@ -27,7 +30,9 @@ public class TestFakeDedicatedServer
 	}
 
 	@Test
-	public void testSinglePlayerInitializationUsesLoopbackHostname()
+	@SuppressWarnings(
+	{"PMD.AvoidUsingHardCodedIP", "PMD.CloseResource"})
+	void testSinglePlayerInitializationUsesLoopbackHostname()
 	{
 		Bootstrap.register();
 		FakeDedicatedServer server = new SinglePlayerFakeDedicatedServer();
@@ -42,17 +47,23 @@ public class TestFakeDedicatedServer
 	}
 
 	@Test
-	public void testFakeServerDisablesGameplayServices()
+	@SuppressWarnings("PMD.CloseResource")
+	void testFakeServerDisablesGameplayServices()
 	{
 		FakeDedicatedServer server = new FakeDedicatedServer(new File("out/test/server-defaults"));
-
-		Assertions.assertFalse(server.canStructuresSpawn());
-		Assertions.assertFalse(server.isCommandBlockEnabled());
-		Assertions.assertEquals(0, server.getSpawnProtectionSize());
-		Assertions.assertFalse(server.getAllowNether());
-		Assertions.assertFalse(server.allowSpawnMonsters());
-		Assertions.assertFalse(server.isSnooperEnabled());
-		Assertions.assertEquals(4, server.getOpPermissionLevel());
+		try
+		{
+			Assertions.assertFalse(server.canStructuresSpawn());
+			Assertions.assertFalse(server.isCommandBlockEnabled());
+			Assertions.assertEquals(0, server.getSpawnProtectionSize());
+			Assertions.assertFalse(server.getAllowNether());
+			Assertions.assertFalse(server.allowSpawnMonsters());
+			Assertions.assertFalse(server.isSnooperEnabled());
+			Assertions.assertEquals(4, server.getOpPermissionLevel());
+		} finally
+		{
+			server.dispose();
+		}
 	}
 
 	private static class SinglePlayerFakeDedicatedServer extends FakeDedicatedServer

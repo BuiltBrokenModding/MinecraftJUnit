@@ -21,13 +21,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /** JUnit test for {@link FakeWorld} Created by robert on 11/13/2014. */
-public class TestFakeWorld
+class TestFakeWorld
 {
 
 	private FakeWorld world = FakeWorld.newWorld("fake");
 
 	@Test
-	public void testBlockRegistry()
+	void testBlockRegistry()
 	{
 		Object block = Registry.BLOCK.getOrDefault(new ResourceLocation("sand"));
 		Assertions.assertNotNull(block);
@@ -35,13 +35,13 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testCreation()
+	void testCreation()
 	{
 		Assertions.assertNotNull(world, "Failed to create world.");
 	}
 
 	@Test
-	public void testEntityLookupByRuntimeId()
+	void testEntityLookupByRuntimeId()
 	{
 		Entity entity = new BatEntity(EntityType.BAT, world);
 		Assertions.assertTrue(world.addEntity(entity));
@@ -51,7 +51,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testRemovedEntityIsNotFoundByRuntimeId()
+	void testRemovedEntityIsNotFoundByRuntimeId()
 	{
 		Entity entity = new BatEntity(EntityType.BAT, world);
 		world.addEntity(entity);
@@ -62,7 +62,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testRecipeManagerIsPersistent()
+	void testRecipeManagerIsPersistent()
 	{
 		RecipeManager recipeManager = world.getRecipeManager();
 
@@ -71,7 +71,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testScoreboardAndTagsArePersistent()
+	void testScoreboardAndTagsArePersistent()
 	{
 		Scoreboard scoreboard = world.getScoreboard();
 		NetworkTagManager tags = world.getTags();
@@ -81,20 +81,13 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testNullPlacement()
+	void testNullPlacement()
 	{
-		try
-		{
-			world.setBlockState(new BlockPos(0, 0, 0), null);
-			Assertions.fail("World didn't catch null block.");
-		} catch (NullPointerException e)
-		{
-			// This should be thrown :)
-		}
+		Assertions.assertThrows(NullPointerException.class, () -> world.setBlockState(new BlockPos(0, 0, 0), null));
 	}
 
 	@Test
-	public void testBlockPlacement()
+	void testBlockPlacement()
 	{
 		Assertions.assertNotNull(Blocks.SAND, "Blocks.sand is null.");
 
@@ -107,7 +100,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testTilePlacement()
+	void testTilePlacement()
 	{
 		Assertions.assertNotNull(Blocks.CHEST, "Blocks.sand is null.");
 
@@ -123,7 +116,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testBlockRemoval()
+	void testBlockRemoval()
 	{
 		BlockPos pos = new BlockPos(0, 0, 0);
 		world.setBlockState(pos, Blocks.GRASS_BLOCK.getDefaultState());
@@ -134,7 +127,7 @@ public class TestFakeWorld
 	}
 
 	@Test
-	public void testTileRemoval()
+	void testTileRemoval()
 	{
 		BlockPos pos = new BlockPos(0, 0, 0);
 		world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.NORTH));

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 
 /** JUnit test for {@link FakeWorldServer} Created by Dark on 9/3/2015. */
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 public class TestFakeWorldServer extends TestFakeWorld
 {
 	static FakeDedicatedServer server;

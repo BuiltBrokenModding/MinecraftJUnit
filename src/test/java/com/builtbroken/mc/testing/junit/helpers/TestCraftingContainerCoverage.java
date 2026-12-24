@@ -7,10 +7,10 @@ import net.minecraft.util.registry.Bootstrap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestCraftingContainerCoverage
+class TestCraftingContainerCoverage
 {
 	@Test
-	public void testContainerInteractionAndEmptyTransfer()
+	void testContainerInteractionAndEmptyTransfer()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("crafting-container", Assertions::fail);

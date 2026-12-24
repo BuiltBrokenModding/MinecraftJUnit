@@ -48,6 +48,7 @@ import net.minecraftforge.common.crafting.VanillaIngredientSerializer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecipeLoadingHelper
 {
+	private static final String FILE_PROTOCOL = "file";
 	/**
 	 * Loads vanilla recipes available on the runtime classpath.
 	 *
@@ -71,7 +72,7 @@ public final class RecipeLoadingHelper
 		RecipeResource resource = new RecipeResource(recipeId, recipeFile.toUri().toURL());
 		synchronized (ItemTags.getCollection())
 		{
-			Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags();
+			Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags(); // NOPMD - restored in finally
 			try
 			{
 				loadItemTags(RecipeLoadingHelper.class, Collections.singletonList(resource));
@@ -134,6 +135,7 @@ public final class RecipeLoadingHelper
 	 *
 	 * @return the number of recipes loaded
 	 */
+	@SuppressWarnings("PMD.UseProperClassLoader")
 	public static int loadRecipes(World world, Class<?> modClass, String namespace) throws IOException
 	{
 		Objects.requireNonNull(world, "world");
@@ -170,7 +172,7 @@ public final class RecipeLoadingHelper
 	{
 		synchronized (ItemTags.getCollection())
 		{
-			Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags();
+			Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags(); // NOPMD - restored in finally
 			try
 			{
 				loadItemTags(resourceClass, resources);
@@ -190,15 +192,15 @@ public final class RecipeLoadingHelper
 			return;
 		}
 
-		String entryPrefix = recipeRoot + "/";
-		Set<ResourceLocation> recipeIds = new HashSet<>();
+		String entryPrefix = recipeRoot + "/"; // NOPMD - used when scanning JAR entries
+		Set<ResourceLocation> recipeIds = new HashSet<>(); // NOPMD - deduplicates discovered recipe IDs
 		for (RecipeResource resource : resources)
 		{
 			recipeIds.add(resource.id);
 		}
 		for (URL source : ((URLClassLoader) classLoader).getURLs())
 		{
-			if (!"file".equals(source.getProtocol()))
+			if (!FILE_PROTOCOL.equals(source.getProtocol()))
 			{
 				continue;
 			}
@@ -206,7 +208,7 @@ public final class RecipeLoadingHelper
 			Path sourcePath;
 			try
 			{
-				sourcePath = Paths.get(source.toURI());
+				sourcePath = Paths.get(source.toURI()); // NOPMD - assigned once, then used for directory/JAR discovery
 			} catch (URISyntaxException e)
 			{
 				throw new IOException("Invalid classpath URL: " + source, e);
@@ -306,7 +308,7 @@ public final class RecipeLoadingHelper
 		{
 			try
 			{
-				Path rootPath = Paths.get(root.toURI());
+				Path rootPath = Paths.get(root.toURI()); // NOPMD - used for the classpath directory scan
 				try (Stream<Path> paths = Files.walk(rootPath))
 				{
 					List<Path> recipeFiles = paths.filter(Files::isRegularFile)
@@ -352,6 +354,7 @@ public final class RecipeLoadingHelper
 		return recipes.size();
 	}
 
+	@SuppressWarnings("PMD.UseProperClassLoader")
 	private static void loadItemTags(Class<?> resourceClass, List<RecipeResource> recipeResources) throws IOException
 	{
 		ClassLoader classLoader = resourceClass.getClassLoader();
@@ -364,7 +367,8 @@ public final class RecipeLoadingHelper
 			throw new IllegalStateException("No class loader is available to find item tag resources");
 		}
 
-		Map<ResourceLocation, Tag.Builder<Item>> tagBuilders = copyItemTags();
+		Map<ResourceLocation, Tag.Builder<Item>> tagBuilders = copyItemTags(); // NOPMD - updated as referenced tags
+																				// load
 		Set<ResourceLocation> referencedTags = new HashSet<>();
 		for (RecipeResource recipeResource : recipeResources)
 		{
@@ -378,7 +382,7 @@ public final class RecipeLoadingHelper
 			}
 		}
 
-		Set<ResourceLocation> visitedTags = new HashSet<>();
+		Set<ResourceLocation> visitedTags = new HashSet<>(); // NOPMD - tracks recursive tag traversal
 		for (ResourceLocation tagId : referencedTags)
 		{
 			loadItemTag(tagId, classLoader, tagBuilders, visitedTags);
@@ -438,12 +442,12 @@ public final class RecipeLoadingHelper
 		Enumeration<URL> resources = classLoader.getResources(tagPath);
 		while (resources.hasMoreElements())
 		{
-			URL resource = resources.nextElement();
+			URL resource = resources.nextElement(); // NOPMD - this URL is parsed and applied below
 			JsonObject tagJson;
 			try (InputStream input = openStream(resource);
 					InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8))
 			{
-				tagJson = new JsonParser().parse(reader).getAsJsonObject();
+				tagJson = new JsonParser().parse(reader).getAsJsonObject(); // NOPMD - parsed JSON consumed below
 			} catch (JsonParseException | IllegalStateException e)
 			{
 				throw new IOException("Could not parse item tag " + tagId, e);

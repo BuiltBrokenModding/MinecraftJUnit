@@ -24,6 +24,7 @@ public class FakeWorldServer extends ServerWorld
 	public static File baseFolder = new File(new File("."), "out/test/FakeWorldWithServer/");
 	public BiConsumer<BlockPos, BlockState> setBlockCallback;
 
+	@SuppressWarnings("PMD.UnusedFormalParameter")
 	public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID,
 			WorldSettings settings)
 	{

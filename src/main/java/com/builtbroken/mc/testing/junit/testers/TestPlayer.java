@@ -21,6 +21,7 @@ import org.apache.commons.lang3.tuple.ImmutablePair;
  * Version of the player designed for JUnit testing. Needs a server instance,
  * server world, and profile data to be created.
  */
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 public class TestPlayer extends ServerPlayerEntity
 {
 

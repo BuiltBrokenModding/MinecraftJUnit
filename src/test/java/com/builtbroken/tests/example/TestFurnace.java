@@ -31,8 +31,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * @author Tyler, Dark
  */
-public class TestFurnace
+class TestFurnace
 {
+	private static final String WORLD_AND_PLAYER_SOURCE = "provideWorldAndPlayer";
 
 	static TestManager testManager = new TestManager("TestFurnace", Assertions::fail);
 
@@ -60,14 +61,14 @@ public class TestFurnace
 		testManager.cleanupBetweenTests();
 	}
 
-	private static Stream<Arguments> provideWorldAndPlayer()
+	static Stream<Arguments> provideWorldAndPlayer()
 	{
 		return Stream.of(Arguments.of(testManager.getWorld(), testManager.getPlayer()));
 	}
 
 	@ParameterizedTest
-	@MethodSource("provideWorldAndPlayer")
-	public void testSetBlock(FakeWorldServer world, TestPlayer player)
+	@MethodSource(WORLD_AND_PLAYER_SOURCE)
+	void testSetBlock(FakeWorldServer world, TestPlayer player)
 	{
 		// Set
 		world.setBlockState(BlockPos.ZERO, Blocks.FURNACE.getDefaultState());
@@ -84,8 +85,8 @@ public class TestFurnace
 	}
 
 	@ParameterizedTest
-	@MethodSource("provideWorldAndPlayer")
-	public void testRemoveBlock(FakeWorldServer world, TestPlayer player)
+	@MethodSource(WORLD_AND_PLAYER_SOURCE)
+	void testRemoveBlock(FakeWorldServer world, TestPlayer player)
 	{
 		// Goal of this test is to ensure our block cleans up properly when set to air
 		// in rare cases dirty tiles can remain due to bad setups
@@ -103,8 +104,8 @@ public class TestFurnace
 	}
 
 	@ParameterizedTest
-	@MethodSource("provideWorldAndPlayer")
-	public void testReplaceBlock(FakeWorldServer world, TestPlayer player)
+	@MethodSource(WORLD_AND_PLAYER_SOURCE)
+	void testReplaceBlock(FakeWorldServer world, TestPlayer player)
 	{
 		// Goal of this test is to ensure our block cleans up properly when set to air
 		// in rare cases dirty tiles can remain due to bad setups
@@ -122,8 +123,8 @@ public class TestFurnace
 	}
 
 	@ParameterizedTest
-	@MethodSource("provideWorldAndPlayer")
-	public void testPlacement(FakeWorldServer world, TestPlayer player)
+	@MethodSource(WORLD_AND_PLAYER_SOURCE)
+	void testPlacement(FakeWorldServer world, TestPlayer player)
 	{
 		BlockPos placementBase = new BlockPos(0, 4, 0);
 

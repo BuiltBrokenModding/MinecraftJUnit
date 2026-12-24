@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestFurnaceHelper
+class TestFurnaceHelper
 {
 	private static final TestManager testManager = new TestManager("furnace_helper", Assertions::fail);
 	private FakeWorldServer world;
@@ -37,7 +37,7 @@ public class TestFurnaceHelper
 	}
 
 	@Test
-	public void testVanillaIronOreSmelting() throws IOException
+	void testVanillaIronOreSmelting() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 
@@ -48,7 +48,7 @@ public class TestFurnaceHelper
 	}
 
 	@Test
-	public void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 
@@ -57,7 +57,7 @@ public class TestFurnaceHelper
 	}
 
 	@Test
-	public void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 

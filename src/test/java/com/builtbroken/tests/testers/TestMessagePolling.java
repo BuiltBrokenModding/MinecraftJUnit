@@ -8,23 +8,25 @@ import net.minecraft.util.text.StringTextComponent;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestMessagePolling
+class TestMessagePolling
 {
+	private static final String OLDER_MESSAGE = "older";
+	private static final String NEWER_MESSAGE = "newer";
 	@Test
-	public void testDummySenderPollsNewestMessageAndHandlesEmptyQueue()
+	void testDummySenderPollsNewestMessageAndHandlesEmptyQueue()
 	{
 		DummyCommandSender sender = new DummyCommandSender();
 		Assertions.assertNull(sender.pollLastMessage());
-		sender.sendMessage(new StringTextComponent("older"));
-		sender.sendMessage(new StringTextComponent("newer"));
+		sender.sendMessage(new StringTextComponent(OLDER_MESSAGE));
+		sender.sendMessage(new StringTextComponent(NEWER_MESSAGE));
 
-		Assertions.assertEquals("newer", sender.pollLastMessage());
-		Assertions.assertEquals("older", sender.pollLastMessage());
+		Assertions.assertEquals(NEWER_MESSAGE, sender.pollLastMessage());
+		Assertions.assertEquals(OLDER_MESSAGE, sender.pollLastMessage());
 		Assertions.assertNull(sender.pollLastMessage());
 	}
 
 	@Test
-	public void testPlayerPollsNewestMessageAndHandlesEmptyQueue()
+	void testPlayerPollsNewestMessageAndHandlesEmptyQueue()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("message-polling", Assertions::fail);
@@ -32,11 +34,11 @@ public class TestMessagePolling
 		{
 			TestPlayer player = manager.getPlayer();
 			Assertions.assertNull(player.pollLastMessage());
-			player.sendMessage(new StringTextComponent("older"));
-			player.sendMessage(new StringTextComponent("newer"));
+			player.sendMessage(new StringTextComponent(OLDER_MESSAGE));
+			player.sendMessage(new StringTextComponent(NEWER_MESSAGE));
 
-			Assertions.assertEquals("newer", player.pollLastMessage());
-			Assertions.assertEquals("older", player.pollLastMessage());
+			Assertions.assertEquals(NEWER_MESSAGE, player.pollLastMessage());
+			Assertions.assertEquals(OLDER_MESSAGE, player.pollLastMessage());
 			Assertions.assertNull(player.pollLastMessage());
 		} finally
 		{

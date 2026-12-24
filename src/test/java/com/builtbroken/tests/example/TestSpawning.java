@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /** Created by Dark(DarkGuardsman, Robert) on 1/2/2020. */
-public class TestSpawning
+class TestSpawning
 {
 	private static TestManager testManager = new TestManager("spawning", Assertions::fail);
 
@@ -25,6 +25,7 @@ public class TestSpawning
 	}
 
 	@Test
+	@SuppressWarnings("PMD.CloseResource")
 	void spawnBat()
 	{
 		final World world = testManager.getWorld();
@@ -43,6 +44,7 @@ public class TestSpawning
 	}
 
 	@Test
+	@SuppressWarnings("PMD.CloseResource")
 	void spawnSheep()
 	{
 		final World world = testManager.getWorld();

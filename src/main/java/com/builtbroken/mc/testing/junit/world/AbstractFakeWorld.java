@@ -32,6 +32,7 @@ import org.apache.logging.log4j.Logger;
 public class AbstractFakeWorld extends World
 {
 	public boolean debugInfo = true;
+	@SuppressWarnings("PMD.LoggerIsNotStaticFinal")
 	public Logger logger;
 	private final Map<Integer, Entity> entitiesById = new HashMap<>();
 	private final RecipeManager recipeManager = new RecipeManager();
@@ -50,9 +51,13 @@ public class AbstractFakeWorld extends World
 
 	@Override
 	@ParametersAreNonnullByDefault
+	@SuppressWarnings("PMD.GuardLogStatement")
 	public boolean setBlockState(BlockPos pos, BlockState block, int flags)
 	{
-		debug("setBlockState(" + pos + ", " + block + ")");
+		if (debugInfo && logger.isInfoEnabled())
+		{
+			debug("setBlockState(" + pos + ", " + block + ")");
+		}
 		return super.setBlockState(pos, block, flags);
 	}
 
@@ -82,7 +87,7 @@ public class AbstractFakeWorld extends World
 
 	protected void debug(String msg)
 	{
-		if (debugInfo)
+		if (debugInfo && logger.isInfoEnabled())
 			logger.info(msg);
 	}
 

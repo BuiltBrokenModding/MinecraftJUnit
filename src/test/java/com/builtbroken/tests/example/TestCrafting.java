@@ -27,8 +27,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestCrafting
+class TestCrafting
 {
+	private static final String MOD_ID = "minecraftjunit";
 	private static final TestManager testManager = new TestManager("crafting", Assertions::fail);
 	private FakeWorldServer world;
 	private TestPlayer player;
@@ -53,7 +54,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testVanillaShapedCraftingTableRecipe()
+	void testVanillaShapedCraftingTableRecipe()
 	{
 		registerRecipes(vanillaShapedRecipe("crafting_table", new ItemStack(Items.CRAFTING_TABLE), 2, 2,
 				Ingredient.fromItems(Items.OAK_PLANKS), Ingredient.fromItems(Items.OAK_PLANKS),
@@ -67,7 +68,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testLoadVanillaRecipesAndCraft() throws IOException
+	void testLoadVanillaRecipesAndCraft() throws IOException
 	{
 		int recipeCount = RecipeLoadingHelper.loadVanillaRecipes(world);
 
@@ -83,10 +84,10 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testLoadSelectedRecipeFileAndCraft() throws IOException, URISyntaxException
+	void testLoadSelectedRecipeFileAndCraft() throws IOException, URISyntaxException
 	{
-		RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("minecraftjunit", "file_recipe"),
-				Paths.get(TestCrafting.class.getResource("/data/minecraftjunit/recipes/file_recipe.json").toURI()));
+		RecipeLoadingHelper.loadRecipe(world, new ResourceLocation(MOD_ID, "file_recipe"),
+				Paths.get(TestCrafting.class.getResource("/data/" + MOD_ID + "/recipes/file_recipe.json").toURI()));
 
 		ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
 				CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
@@ -95,13 +96,13 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testLoadedItemTagsDoNotLeakAndRecipeRemainsCraftable() throws IOException, URISyntaxException
+	void testLoadedItemTagsDoNotLeakAndRecipeRemainsCraftable() throws IOException, URISyntaxException
 	{
-		ResourceLocation tagId = new ResourceLocation("minecraftjunit", "test_only_tag");
+		ResourceLocation tagId = new ResourceLocation(MOD_ID, "test_only_tag");
 		Assertions.assertNull(ItemTags.getCollection().get(tagId));
 
-		RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("minecraftjunit", "tag_recipe"),
-				Paths.get(TestCrafting.class.getResource("/data/minecraftjunit/tag_recipe.json").toURI()));
+		RecipeLoadingHelper.loadRecipe(world, new ResourceLocation(MOD_ID, "tag_recipe"),
+				Paths.get(TestCrafting.class.getResource("/data/" + MOD_ID + "/tag_recipe.json").toURI()));
 
 		Assertions.assertNull(ItemTags.getCollection().get(tagId));
 		ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
@@ -110,9 +111,9 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testLoadRecipePackageAndCraft() throws IOException
+	void testLoadRecipePackageAndCraft() throws IOException
 	{
-		int recipeCount = RecipeLoadingHelper.loadRecipes(world, TestCrafting.class, "minecraftjunit");
+		int recipeCount = RecipeLoadingHelper.loadRecipes(world, TestCrafting.class, MOD_ID);
 
 		Assertions.assertEquals(2, recipeCount);
 		ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.STICK, 4),
@@ -122,7 +123,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testVanillaShapelessMushroomStewRecipe()
+	void testVanillaShapelessMushroomStewRecipe()
 	{
 		registerRecipes(vanillaShapelessRecipe("mushroom_stew", new ItemStack(Items.MUSHROOM_STEW), Items.RED_MUSHROOM,
 				Items.BROWN_MUSHROOM, Items.BOWL));
@@ -135,7 +136,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testVanillaRecipeChainFromOakLogToTorches()
+	void testVanillaRecipeChainFromOakLogToTorches()
 	{
 		registerRecipes(vanillaShapelessRecipe("oak_planks", new ItemStack(Items.OAK_PLANKS, 4), Items.OAK_LOG),
 				vanillaShapedRecipe("stick", new ItemStack(Items.STICK, 4), 1, 2,
@@ -155,7 +156,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testPlayerInventoryCraftingGrid()
+	void testPlayerInventoryCraftingGrid()
 	{
 		addRecipe("player_grid", new ItemStack(Items.TORCH, 4), Items.COAL, Items.STICK);
 
@@ -166,7 +167,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testCraftingTableGrid()
+	void testCraftingTableGrid()
 	{
 		addRecipe("crafting_table", new ItemStack(Items.BOWL), Items.STICK, Items.STICK, Items.STICK, Items.STICK,
 				Items.STICK);
@@ -179,7 +180,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testPlayerInventoryGridRejectsTooManySlots()
+	void testPlayerInventoryGridRejectsTooManySlots()
 	{
 		addRecipe("player_grid_limit", new ItemStack(Items.BOWL), Items.STICK, Items.STICK, Items.STICK, Items.STICK,
 				Items.STICK);
@@ -191,7 +192,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testCustomCraftingGridSize()
+	void testCustomCraftingGridSize()
 	{
 		addRecipe("custom_grid", new ItemStack(Items.BOWL), Items.STICK, Items.STICK, Items.STICK, Items.STICK,
 				Items.STICK);
@@ -204,7 +205,7 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testUnexpectedOutputFails()
+	void testUnexpectedOutputFails()
 	{
 		addRecipe("unexpected_output", new ItemStack(Items.TORCH, 4), Items.COAL, Items.STICK);
 
@@ -214,7 +215,8 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testCraftingHelperRejectsInvalidArgumentsAndGridSizes()
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
+	void testCraftingHelperRejectsInvalidArgumentsAndGridSizes()
 	{
 		ItemStack output = new ItemStack(Items.STICK);
 		Assertions.assertThrows(NullPointerException.class,
@@ -242,17 +244,17 @@ public class TestCrafting
 	}
 
 	@Test
-	public void testCraftingHelperFailsWhenNoRecipeMatches()
+	void testCraftingHelperFailsWhenNoRecipeMatches()
 	{
 		Assertions.assertThrows(AssertionError.class, () -> CraftingHelper.assertCrafts(player, world,
 				new ItemStack(Items.STICK), CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.DIAMOND)));
 	}
 
 	@Test
-	public void testCraftingHelperRejectsNullRecipeResult()
+	void testCraftingHelperRejectsNullRecipeResult()
 	{
 		NonNullList<Ingredient> ingredients = NonNullList.withSize(1, Ingredient.fromItems(Items.DIAMOND));
-		registerRecipes(new NullResultShapedRecipe(new ResourceLocation("minecraftjunit", "null_result"), ingredients));
+		registerRecipes(new NullResultShapedRecipe(new ResourceLocation(MOD_ID, "null_result"), ingredients));
 
 		Assertions.assertThrows(AssertionError.class, () -> CraftingHelper.assertCrafts(player, world,
 				new ItemStack(Items.STICK), CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.DIAMOND)));
@@ -266,8 +268,7 @@ public class TestCrafting
 			recipeIngredients.set(i, Ingredient.fromItems(ingredients[i]));
 		}
 
-		ShapelessRecipe recipe = new ShapelessRecipe(new ResourceLocation("minecraftjunit", id), "", output,
-				recipeIngredients);
+		ShapelessRecipe recipe = new ShapelessRecipe(new ResourceLocation(MOD_ID, id), "", output, recipeIngredients);
 		registerRecipes(recipe);
 	}
 

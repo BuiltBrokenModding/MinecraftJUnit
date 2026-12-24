@@ -12,6 +12,7 @@ import net.minecraft.world.storage.WorldInfo;
  */
 public class FakeWorld extends AbstractFakeWorld
 {
+	@SuppressWarnings("PMD.UnusedFormalParameter")
 	public FakeWorld(FakeWorldSaveHandler saveHandler, WorldSettings settings, FakeWorldProvider worldProvider,
 			boolean client)
 	{

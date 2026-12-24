@@ -37,12 +37,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestRecipeLoadingHelperCoverage
+// This suite intentionally uses reflection and isolated class loaders to cover helper edge cases.
+@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
+class TestRecipeLoadingHelperCoverage
 {
 	private static boolean itemExistsConditionRegistered;
 	private TestManager manager;
 	private FakeWorldServer world;
 	private Path testRoot;
+	private static final String COVERAGE_NAMESPACE = "coverage";
+	private static final String DATA_DIRECTORY = "data/";
 
 	@BeforeEach
 	public void setUp() throws IOException
@@ -86,45 +90,45 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testRecipeFileAndFolderValidationAndEmptyFolder() throws IOException
+	void testRecipeFileAndFolderValidationAndEmptyFolder() throws IOException
 	{
 		Path emptyFolder = testRoot.resolve("empty");
 		Files.createDirectories(emptyFolder);
-		Assertions.assertEquals(0, RecipeLoadingHelper.loadRecipes(world, "coverage", emptyFolder));
+		Assertions.assertEquals(0, RecipeLoadingHelper.loadRecipes(world, COVERAGE_NAMESPACE, emptyFolder));
 		Assertions.assertThrows(IllegalArgumentException.class,
-				() -> RecipeLoadingHelper.loadRecipes(world, "coverage", testRoot.resolve("missing")));
+				() -> RecipeLoadingHelper.loadRecipes(world, COVERAGE_NAMESPACE, testRoot.resolve("missing")));
 
 		Assertions.assertThrows(NullPointerException.class,
-				() -> RecipeLoadingHelper.loadRecipes(null, "coverage", emptyFolder));
+				() -> RecipeLoadingHelper.loadRecipes(null, COVERAGE_NAMESPACE, emptyFolder));
 		Assertions.assertThrows(NullPointerException.class,
 				() -> RecipeLoadingHelper.loadRecipes(world, null, emptyFolder));
 		Assertions.assertThrows(NullPointerException.class,
-				() -> RecipeLoadingHelper.loadRecipes(world, "coverage", null));
+				() -> RecipeLoadingHelper.loadRecipes(world, COVERAGE_NAMESPACE, null));
 		Assertions.assertThrows(NullPointerException.class, () -> RecipeLoadingHelper.loadRecipe(null,
-				new ResourceLocation("coverage", "one"), testRoot.resolve("one.json")));
+				new ResourceLocation(COVERAGE_NAMESPACE, "one"), testRoot.resolve("one.json")));
 		Assertions.assertThrows(NullPointerException.class,
 				() -> RecipeLoadingHelper.loadRecipe(world, null, testRoot.resolve("one.json")));
 		Assertions.assertThrows(NullPointerException.class,
-				() -> RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("coverage", "one"), null));
+				() -> RecipeLoadingHelper.loadRecipe(world, new ResourceLocation(COVERAGE_NAMESPACE, "one"), null));
 	}
 
 	@Test
-	public void testFolderLoadsNestedRecipesAndSkipsNonRecipesAndUnderscoreFiles() throws IOException
+	void testFolderLoadsNestedRecipesAndSkipsNonRecipesAndUnderscoreFiles() throws IOException
 	{
 		Path recipes = testRoot.resolve("folder-recipes");
 		writeRecipe(recipes.resolve("nested/oak_planks.json"), shapelessOakPlanksRecipe());
 		writeRecipe(recipes.resolve("_private.json"), shapelessOakPlanksRecipe());
 		writeRecipe(recipes.resolve("notes.txt"), "not a recipe");
 
-		Assertions.assertEquals(1, RecipeLoadingHelper.loadRecipes(world, "coverage", recipes));
-		Assertions.assertTrue(
-				world.getRecipeManager().getRecipe(new ResourceLocation("coverage", "nested/oak_planks")).isPresent());
+		Assertions.assertEquals(1, RecipeLoadingHelper.loadRecipes(world, COVERAGE_NAMESPACE, recipes));
+		Assertions.assertTrue(world.getRecipeManager()
+				.getRecipe(new ResourceLocation(COVERAGE_NAMESPACE, "nested/oak_planks")).isPresent());
 		Assertions.assertFalse(
-				world.getRecipeManager().getRecipe(new ResourceLocation("coverage", "_private")).isPresent());
+				world.getRecipeManager().getRecipe(new ResourceLocation(COVERAGE_NAMESPACE, "_private")).isPresent());
 	}
 
 	@Test
-	public void testSelectedRecipeMayBeRejectedByForgeConditions() throws IOException
+	void testSelectedRecipeMayBeRejectedByForgeConditions() throws IOException
 	{
 		Path recipe = testRoot.resolve("disabled.json");
 		writeRecipe(recipe, "{\"conditions\":[{\"type\":\"forge:item_exists\",\"item\":\"coverage:missing_item\"}],"
@@ -132,18 +136,18 @@ public class TestRecipeLoadingHelperCoverage
 				+ "\"result\":{\"item\":\"minecraft:oak_planks\",\"count\":4}}");
 
 		Assertions.assertFalse(
-				RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("coverage", "disabled"), recipe));
+				RecipeLoadingHelper.loadRecipe(world, new ResourceLocation(COVERAGE_NAMESPACE, "disabled"), recipe));
 		Assertions.assertFalse(
-				world.getRecipeManager().getRecipe(new ResourceLocation("coverage", "disabled")).isPresent());
+				world.getRecipeManager().getRecipe(new ResourceLocation(COVERAGE_NAMESPACE, "disabled")).isPresent());
 	}
 
 	@Test
-	public void testMalformedRecipesAndMissingClasspathResourcesFailClearly() throws IOException
+	void testMalformedRecipesAndMissingClasspathResourcesFailClearly() throws IOException
 	{
 		Path malformed = testRoot.resolve("malformed.json");
 		writeRecipe(malformed, "{");
-		Assertions.assertThrows(IOException.class,
-				() -> RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("coverage", "malformed"), malformed));
+		Assertions.assertThrows(IOException.class, () -> RecipeLoadingHelper.loadRecipe(world,
+				new ResourceLocation(COVERAGE_NAMESPACE, "malformed"), malformed));
 
 		Assertions.assertThrows(IOException.class, () -> RecipeLoadingHelper.loadRecipes(world,
 				TestRecipeLoadingHelperCoverage.class, "missing_coverage_namespace"));
@@ -162,27 +166,31 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testDirectoryClasspathAndNestedItemTagsLoadFromModClassLoader() throws Exception
+	void testDirectoryClasspathAndNestedItemTagsLoadFromModClassLoader() throws Exception
 	{
 		Path classpath = testRoot.resolve("classpath");
 		String namespace = "coverage_directory";
-		Path recipes = classpath.resolve("data/" + namespace + "/recipes");
+		Path recipes = classpath.resolve(DATA_DIRECTORY + namespace + "/recipes");
 		writeRecipe(recipes.resolve("tagged.json"),
 				"{\"type\":\"minecraft:crafting_shapeless\","
 						+ "\"ingredients\":[{\"tag\":\"coverage_directory:outer\"}],"
 						+ "\"result\":{\"item\":\"minecraft:oak_planks\",\"count\":4},"
 						+ "\"metadata\":{\"tag\":17,\"nested\":{\"tag\":{}}}}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/outer.json"),
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/outer.json"),
 				"{\"values\":[\"#coverage_directory:inner\",\"minecraft:oak_log\"]}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/inner.json"),
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/inner.json"),
 				"{\"values\":[\"minecraft:oak_log\"]}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/missing.json"), "{\"values\":[]}");
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/missing.json"), "{\"values\":[]}");
 		Path additionalClasspath = testRoot.resolve("additional-classpath");
-		writeRecipe(additionalClasspath.resolve("data/" + namespace + "/tags/items/outer.json"),
+		writeRecipe(additionalClasspath.resolve(DATA_DIRECTORY + namespace + "/tags/items/outer.json"),
 				"{\"values\":[\"#coverage_directory:inner\",\"minecraft:oak_log\"]}");
 
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{classpath.toUri().toURL(), additionalClasspath.toUri().toURL()}, getClass().getClassLoader()))
+		{classpath.toUri().toURL(), additionalClasspath.toUri().toURL()}, getClass().getClassLoader())) // NOPMD -
+																										// parent for
+																										// the isolated
+																										// directory
+																										// loader
 		{
 			Class<?> resourceClass = java.lang.reflect.Proxy.getProxyClass(loader, Runnable.class);
 			Assertions.assertEquals(1, RecipeLoadingHelper.loadRecipes(world, resourceClass, namespace));
@@ -202,25 +210,26 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testJarClasspathRecipesAndResourceFiltering() throws Exception
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
+	void testJarClasspathRecipesAndResourceFiltering() throws Exception
 	{
 		Path jar = testRoot.resolve("recipes.jar");
 		String namespace = "coverage_jar";
 		try (OutputStream fileOutput = Files.newOutputStream(jar);
 				JarOutputStream jarOutput = new JarOutputStream(fileOutput))
 		{
-			addJarEntry(jarOutput, "data/" + namespace + "/recipes/");
-			addJarEntry(jarOutput, "data/" + namespace + "/recipes/nested/oak_planks.json",
+			addJarEntry(jarOutput, DATA_DIRECTORY + namespace + "/recipes/");
+			addJarEntry(jarOutput, DATA_DIRECTORY + namespace + "/recipes/nested/oak_planks.json",
 					"{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"tag\":\"coverage_jar:jar_tag\"}],"
 							+ "\"result\":{\"item\":\"minecraft:oak_planks\",\"count\":4}}");
-			addJarEntry(jarOutput, "data/" + namespace + "/recipes/_ignored.json", shapelessOakPlanksRecipe());
-			addJarEntry(jarOutput, "data/" + namespace + "/recipes/readme.txt", "not json");
-			addJarEntry(jarOutput, "data/" + namespace + "/tags/items/jar_tag.json",
+			addJarEntry(jarOutput, DATA_DIRECTORY + namespace + "/recipes/_ignored.json", shapelessOakPlanksRecipe());
+			addJarEntry(jarOutput, DATA_DIRECTORY + namespace + "/recipes/readme.txt", "not json");
+			addJarEntry(jarOutput, DATA_DIRECTORY + namespace + "/tags/items/jar_tag.json",
 					"{\"values\":[\"minecraft:oak_log\"]}");
 		}
 
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{jar.toUri().toURL()}, getClass().getClassLoader()))
+		{jar.toUri().toURL()}, getClass().getClassLoader())) // NOPMD - parent for the isolated JAR loader
 		{
 			Class<?> resourceClass = java.lang.reflect.Proxy.getProxyClass(loader, Runnable.class);
 			Assertions.assertEquals(1, RecipeLoadingHelper.loadRecipes(world, resourceClass, namespace));
@@ -232,17 +241,20 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testClasspathDiscoveryFromUrlsAndUnsupportedClassLoaders() throws Exception
+	void testClasspathDiscoveryFromUrlsAndUnsupportedClassLoaders() throws Exception
 	{
 		String namespace = "coverage_scan";
 		Path firstClasspath = testRoot.resolve("scan-first");
 		Path secondClasspath = testRoot.resolve("scan-second");
-		String recipePath = "data/" + namespace + "/recipes/shared.json";
+		String recipePath = DATA_DIRECTORY + namespace + "/recipes/shared.json";
 		writeRecipe(firstClasspath.resolve(recipePath), shapelessOakPlanksRecipe());
 		writeRecipe(secondClasspath.resolve(recipePath), shapelessOakPlanksRecipe());
 
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{firstClasspath.toUri().toURL(), secondClasspath.toUri().toURL()}, getClass().getClassLoader())
+		{firstClasspath.toUri().toURL(), secondClasspath.toUri().toURL()}, getClass().getClassLoader()) // NOPMD -
+																										// parent for
+																										// the loader
+																										// under test
 		{
 			@Override
 			public Enumeration<URL> getResources(String name) throws IOException
@@ -261,7 +273,7 @@ public class TestRecipeLoadingHelperCoverage
 
 		URL webUrl = new URL("http://example.invalid/resources");
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{webUrl}, getClass().getClassLoader()))
+		{webUrl}, getClass().getClassLoader())) // NOPMD - test non-file URL handling
 		{
 			invokeAddResourcesFromClasspath(loader, namespace, new ArrayList<Object>());
 		}
@@ -269,21 +281,21 @@ public class TestRecipeLoadingHelperCoverage
 		Path regularFile = testRoot.resolve("not-a-jar.txt");
 		writeRecipe(regularFile, "ignored");
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{regularFile.toUri().toURL()}, getClass().getClassLoader()))
+		{regularFile.toUri().toURL()}, getClass().getClassLoader())) // NOPMD - test regular-file filtering
 		{
 			invokeAddResourcesFromClasspath(loader, namespace, new ArrayList<Object>());
 		}
 
 		URL missingFileUrl = testRoot.resolve("missing-classpath-entry.jar").toUri().toURL();
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{missingFileUrl}, getClass().getClassLoader()))
+		{missingFileUrl}, getClass().getClassLoader())) // NOPMD - test missing JAR handling
 		{
 			invokeAddResourcesFromClasspath(loader, namespace, new ArrayList<Object>());
 		}
 
 		URL malformedFileUrl = new URL("file:/C:/invalid path");
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{malformedFileUrl}, getClass().getClassLoader()))
+		{malformedFileUrl}, getClass().getClassLoader())) // NOPMD - test malformed URL handling
 		{
 			InvocationTargetException failure = Assertions.assertThrows(InvocationTargetException.class,
 					() -> invokeAddResourcesFromClasspath(loader, namespace, new ArrayList<Object>()));
@@ -292,10 +304,11 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testRecipeRootProtocolAndJarPrefixFallbacks() throws Exception
+	@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
+	void testRecipeRootProtocolAndJarPrefixFallbacks() throws Exception
 	{
 		String namespace = "coverage_root";
-		String recipeRoot = "data/" + namespace + "/recipes";
+		String recipeRoot = DATA_DIRECTORY + namespace + "/recipes";
 		Path jar = testRoot.resolve("root-recipes.jar");
 		try (OutputStream fileOutput = Files.newOutputStream(jar);
 				JarOutputStream jarOutput = new JarOutputStream(fileOutput))
@@ -324,7 +337,8 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testDisabledRecipesAndMalformedItemTags() throws Exception
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
+	void testDisabledRecipesAndMalformedItemTags() throws Exception
 	{
 		Path disabledRecipes = testRoot.resolve("disabled-recipes");
 		writeRecipe(disabledRecipes.resolve("disabled.json"), "{\"conditions\":[{\"type\":\"forge:item_exists\","
@@ -334,12 +348,12 @@ public class TestRecipeLoadingHelperCoverage
 
 		Path classpath = testRoot.resolve("broken-tag-classpath");
 		String namespace = "coverage_broken_tag";
-		writeRecipe(classpath.resolve("data/" + namespace + "/recipes/broken.json"),
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/recipes/broken.json"),
 				"{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"tag\":\"coverage_broken_tag:broken\"}],"
 						+ "\"result\":{\"item\":\"minecraft:oak_planks\"}}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/broken.json"), "{");
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/broken.json"), "{");
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{classpath.toUri().toURL()}, getClass().getClassLoader()))
+		{classpath.toUri().toURL()}, getClass().getClassLoader())) // NOPMD - parent for the malformed-tag loader
 		{
 			Class<?> resourceClass = java.lang.reflect.Proxy.getProxyClass(loader, Runnable.class);
 			Assertions.assertThrows(IOException.class,
@@ -348,7 +362,7 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testItemTagCopyAndClassLoaderFallbackPaths() throws Exception
+	void testItemTagCopyAndClassLoaderFallbackPaths() throws Exception
 	{
 		Method copyItemTags = RecipeLoadingHelper.class.getDeclaredMethod("copyItemTags");
 		copyItemTags.setAccessible(true);
@@ -360,7 +374,7 @@ public class TestRecipeLoadingHelperCoverage
 			Map<ResourceLocation, Tag.Builder<Item>> seededTags = new LinkedHashMap<>(previousTags);
 			Tag.Builder<Item> builder = Tag.Builder.create();
 			builder.add(Items.OAK_LOG);
-			seededTags.put(new ResourceLocation("coverage", "existing_tag"), builder);
+			seededTags.put(new ResourceLocation(COVERAGE_NAMESPACE, "existing_tag"), builder);
 			ItemTags.getCollection().registerAll(seededTags);
 
 			Method loadItemTags = RecipeLoadingHelper.class.getDeclaredMethod("loadItemTags", Class.class, List.class);
@@ -370,13 +384,15 @@ public class TestRecipeLoadingHelperCoverage
 			Method loadItemTag = RecipeLoadingHelper.class.getDeclaredMethod("loadItemTag", ResourceLocation.class,
 					ClassLoader.class, Map.class, Set.class);
 			loadItemTag.setAccessible(true);
-			loadItemTag.invoke(null, new ResourceLocation("coverage", "missing_resource"), getClass().getClassLoader(),
+			loadItemTag.invoke(null, new ResourceLocation(COVERAGE_NAMESPACE, "missing_resource"),
+					getClass().getClassLoader(), // NOPMD - explicitly exercise this class-loader argument
 					new LinkedHashMap<ResourceLocation, Tag.Builder<Item>>(), new HashSet<ResourceLocation>());
 
 			ClassLoader previousLoader = Thread.currentThread().getContextClassLoader();
 			try
 			{
-				Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
+				Thread.currentThread().setContextClassLoader(getClass().getClassLoader()); // NOPMD - test context
+																							// loader fallback
 				loadItemTags.invoke(null, String.class, Collections.emptyList());
 				Thread.currentThread().setContextClassLoader(null);
 				InvocationTargetException noLoader = Assertions.assertThrows(InvocationTargetException.class,
@@ -393,16 +409,16 @@ public class TestRecipeLoadingHelperCoverage
 	}
 
 	@Test
-	public void testItemTagRejectsUnsupportedJsonValueTypes() throws Exception
+	void testItemTagRejectsUnsupportedJsonValueTypes() throws Exception
 	{
 		String namespace = "coverage_tag_values";
 		Path classpath = testRoot.resolve("tag-value-types");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/numeric.json"), "{\"values\":[7]}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/object.json"), "{\"values\":[{}]}");
-		writeRecipe(classpath.resolve("data/" + namespace + "/tags/items/no_values.json"), "{}");
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/numeric.json"), "{\"values\":[7]}");
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/object.json"), "{\"values\":[{}]}");
+		writeRecipe(classpath.resolve(DATA_DIRECTORY + namespace + "/tags/items/no_values.json"), "{}");
 
 		try (URLClassLoader loader = new URLClassLoader(new URL[]
-		{classpath.toUri().toURL()}, getClass().getClassLoader()))
+		{classpath.toUri().toURL()}, getClass().getClassLoader())) // NOPMD - parent for the unsupported JSON loader
 		{
 			Method loadItemTag = RecipeLoadingHelper.class.getDeclaredMethod("loadItemTag", ResourceLocation.class,
 					ClassLoader.class, Map.class, Set.class);
@@ -425,7 +441,7 @@ public class TestRecipeLoadingHelperCoverage
 		Method method = RecipeLoadingHelper.class.getDeclaredMethod("addResourcesFromClasspath", ClassLoader.class,
 				String.class, String.class, List.class);
 		method.setAccessible(true);
-		method.invoke(null, classLoader, "data/" + namespace + "/recipes", namespace, resources);
+		method.invoke(null, classLoader, DATA_DIRECTORY + namespace + "/recipes", namespace, resources);
 	}
 
 	private static String shapelessOakPlanksRecipe()

@@ -13,10 +13,10 @@ import net.minecraft.util.registry.Bootstrap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestManagerPlayers
+class TestManagerPlayers
 {
 	@Test
-	public void testPlayerCacheIncludesWorld()
+	void testPlayerCacheIncludesWorld()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("player-cache", Assertions::fail);
@@ -37,7 +37,7 @@ public class TestManagerPlayers
 	}
 
 	@Test
-	public void testNullProfileCacheIncludesWorld()
+	void testNullProfileCacheIncludesWorld()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("null-player-cache", Assertions::fail);
@@ -54,7 +54,9 @@ public class TestManagerPlayers
 	}
 
 	@Test
-	public void testWorldAndPlayerWrappersAreApplied()
+	@SuppressWarnings(
+	{"PMD.CloseResource", "PMD.DataflowAnomalyAnalysis"})
+	void testWorldAndPlayerWrappersAreApplied()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("manager-wrappers", Assertions::fail);
@@ -87,7 +89,8 @@ public class TestManagerPlayers
 	}
 
 	@Test
-	public void testCenterChunkCleanupAndPlacementGuard()
+	@SuppressWarnings("PMD.CloseResource")
+	void testCenterChunkCleanupAndPlacementGuard()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("manager-cleanup", Assertions::fail);
@@ -117,7 +120,7 @@ public class TestManagerPlayers
 
 	@Test
 	@SuppressWarnings("deprecation")
-	public void testPlayerLegacyConstructorStatsGuiAndGameTypes()
+	void testPlayerLegacyConstructorStatsGuiAndGameTypes()
 	{
 		Bootstrap.register();
 		TestManager manager = new TestManager("player-api-coverage", Assertions::fail);

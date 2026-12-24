@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class SingleInputRecipeHelper
 {
+	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
 	static <T extends IRecipe<IInventory>> ItemStack assertProduces(World world, IRecipeType<T> recipeType,
 			String recipeName, ItemStack expectedOutput, ItemStack input)
 	{

@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public final class ReflectionHelpers
 {
 
+	@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 	public static Field removeFinal(Field field) throws Exception
 	{
 		// Force to be accessible
@@ -35,6 +36,7 @@ public final class ReflectionHelpers
 		}
 	}
 
+	@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 	public static void setPrivateField(Class clss, String fieldName, Object object, Object value)
 	{
 		try

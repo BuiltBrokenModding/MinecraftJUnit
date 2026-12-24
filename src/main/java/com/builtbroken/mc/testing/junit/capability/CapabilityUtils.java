@@ -17,7 +17,8 @@ public class CapabilityUtils
 		return getCapabilityForClass(capClass, "providers");
 	}
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings(
+	{"unchecked", "PMD.AvoidAccessibilityAlteration"})
 	static <T> Capability<T> getCapabilityForClass(Class<T> capClass, String providerFieldName)
 	{
 		try
@@ -31,7 +32,7 @@ public class CapabilityUtils
 			}
 		} catch (NoSuchFieldException | IllegalAccessException e)
 		{
-			throw new IllegalStateException("Didn't get Capability Providers");
+			throw new IllegalStateException("Didn't get Capability Providers", e);
 		}
 
 		throw new IllegalStateException("Didn't get Capability for Class");

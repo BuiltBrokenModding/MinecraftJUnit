@@ -8,10 +8,12 @@ import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class TestFakeWorldServerCoverage
+class TestFakeWorldServerCoverage
 {
 	@Test
-	public void testWorldConvenienceFactoriesAndChunkStatusListener()
+	// Each fake world belongs to a separately disposed fake server.
+	@SuppressWarnings("PMD.CloseResource")
+	void testWorldConvenienceFactoriesAndChunkStatusListener()
 	{
 		Bootstrap.register();
 		FakeWorldServer unnamedWorld = FakeWorldServer.newWorld();
@@ -34,7 +36,7 @@ public class TestFakeWorldServerCoverage
 	}
 
 	@Test
-	public void testServerFactoryRejectsFailedInitialization()
+	void testServerFactoryRejectsFailedInitialization()
 	{
 		Bootstrap.register();
 		Assertions.assertThrows(IllegalStateException.class,

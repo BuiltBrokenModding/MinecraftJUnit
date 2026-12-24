@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestCampfireHelper
+class TestCampfireHelper
 {
 	private static final TestManager testManager = new TestManager("campfire_helper", Assertions::fail);
 	private FakeWorldServer world;
@@ -37,7 +37,7 @@ public class TestCampfireHelper
 	}
 
 	@Test
-	public void testVanillaCodCampfireCooking() throws IOException
+	void testVanillaCodCampfireCooking() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 
@@ -47,7 +47,7 @@ public class TestCampfireHelper
 	}
 
 	@Test
-	public void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 
@@ -56,7 +56,7 @@ public class TestCampfireHelper
 	}
 
 	@Test
-	public void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails() throws IOException
 	{
 		RecipeLoadingHelper.loadVanillaRecipes(world);
 
