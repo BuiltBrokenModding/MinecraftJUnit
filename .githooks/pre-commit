@@ -1,6 +1,36 @@
 #!/bin/sh
 set -eu
 
+normalize_path() {
+	case "$1" in
+		[A-Za-z]:*)
+			if command -v cygpath >/dev/null 2>&1; then
+				cygpath -u "$1"
+			else
+				printf '%s\n' "$1"
+			fi
+			;;
+		*) printf '%s\n' "$1" ;;
+	esac
+}
+
+java8_home_for() {
+	candidate=$(normalize_path "$1") || return 1
+	if [ -x "$candidate/bin/java" ]; then
+		java_command="$candidate/bin/java"
+	elif [ -x "$candidate/bin/java.exe" ]; then
+		java_command="$candidate/bin/java.exe"
+	else
+		return 1
+	fi
+
+	java_version=$("$java_command" -version 2>&1) || return 1
+	case "$java_version" in
+		*'"1.8.'*) printf '%s\n' "$candidate" ;;
+		*) return 1 ;;
+	esac
+}
+
 staged_java=$(git diff --cached --name-only --diff-filter=ACMR -- '*.java')
 
 if [ -z "$staged_java" ]; then
@@ -15,6 +45,48 @@ printf '%s\n' "$staged_java" | while IFS= read -r file; do
 		exit 1
 	fi
 done
+
+java_home=
+for candidate in "${JAVA8_HOME:-}" "${JAVA_HOME:-}"; do
+	[ -n "$candidate" ] || continue
+	java_home=$(java8_home_for "$candidate" || true)
+	[ -n "$java_home" ] && break
+done
+
+if [ -z "$java_home" ]; then
+	program_files=$(normalize_path "${PROGRAMFILES:-}")
+	for candidate in "${HOME:-/nonexistent}"/.jdks/* \
+		"$program_files"/Java/* \
+		"$program_files"/Amazon\ Corretto/* \
+		"$program_files"/Eclipse\ Adoptium/*; do
+		[ -d "$candidate" ] || continue
+		java_home=$(java8_home_for "$candidate" || true)
+		[ -n "$java_home" ] && break
+	done
+fi
+
+if [ -n "$java_home" ]; then
+	JAVA_HOME=$java_home
+	export JAVA_HOME
+	PATH="$JAVA_HOME/bin:$PATH"
+	export PATH
+	printf 'Using Java 8 from %s\n' "$JAVA_HOME"
+else
+	java_version=$(java -version 2>&1 || true)
+	case "$java_version" in
+		*'"1.8.'*)
+			unset JAVA_HOME
+			printf 'Using Java 8 from PATH.\n'
+			;;
+		*)
+			printf 'Java 8 is required for this commit hook. Set JAVA8_HOME or JAVA_HOME to a Java 8 JDK.\n' >&2
+			if [ -n "$java_version" ]; then
+				printf 'Java found on PATH: %s\n' "$java_version" >&2
+			fi
+			exit 1
+			;;
+	esac
+fi
 
 spotless_files=$(printf '%s\n' "$staged_java" | awk 'BEGIN { first = 1 } { if (!first) printf ","; printf "%s", $0; first = 0 }')
 
