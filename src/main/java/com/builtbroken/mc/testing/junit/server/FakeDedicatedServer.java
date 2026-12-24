@@ -1,395 +1,420 @@
 package com.builtbroken.mc.testing.junit.server;
 
-import com.builtbroken.mc.testing.junit.helpers.ReflectionHelpers;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import java.io.File;
+import java.net.Proxy;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.command.ICommandSource;
 import net.minecraft.crash.CrashReport;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.Items;
 import net.minecraft.profiler.Snooper;
 import net.minecraft.server.ServerPropertiesProvider;
-import net.minecraft.server.dedicated.DedicatedPlayerList;
 import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.management.PlayerList;
 import net.minecraft.server.management.PlayerProfileCache;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.datafix.DataFixesManager;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameType;
+import net.minecraft.world.WorldType;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import net.minecraft.world.chunk.listener.IChunkStatusListenerFactory;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraft.world.WorldType;
 import net.minecraftforge.common.AdvancementLoadFix;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.File;
-import java.io.IOException;
-import java.net.Proxy;
-import java.util.Random;
-import java.util.UUID;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Collections;
-import java.util.function.Consumer;
-
 public class FakeDedicatedServer extends DedicatedServer
 {
-    static final Consumer<String> DEFAULT_EXCEPTION_HANDLER = message -> { throw new RuntimeException(message); };
-    public static Consumer<String> exceptionHandler = DEFAULT_EXCEPTION_HANDLER;
+	static final Consumer<String> DEFAULT_EXCEPTION_HANDLER = message ->
+	{
+		throw new RuntimeException(message);
+	};
+	public static Consumer<String> exceptionHandler = DEFAULT_EXCEPTION_HANDLER;
 
-    private static final Logger logger = LogManager.getLogger();
+	private static final Logger logger = LogManager.getLogger();
 
-    private static YggdrasilAuthenticationService service = new YggdrasilAuthenticationService(Proxy.NO_PROXY, UUID.randomUUID().toString());
-    private static MinecraftSessionService sessionService = service.createMinecraftSessionService();
-    private static GameProfileRepository profileRepository = service.createProfileRepository();
+	private static YggdrasilAuthenticationService service = new YggdrasilAuthenticationService(Proxy.NO_PROXY,
+			UUID.randomUUID().toString());
+	private static MinecraftSessionService sessionService = service.createMinecraftSessionService();
+	private static GameProfileRepository profileRepository = service.createProfileRepository();
 
-    private static final File CACHE = new File("usercache.json");
+	private static final File CACHE = new File("usercache.json");
 
+	public FakeDedicatedServer(File file)
+	{
+		super(file, new ServerPropertiesProvider(new File(file, "server.properties").toPath()),
+				DataFixesManager.getDataFixer(), service, sessionService, profileRepository,
+				new PlayerProfileCache(profileRepository, new File(file, CACHE.getName())), createListenerFactory(),
+				file.getName());
+		logger.info("Starting fake server, Nothing will load or tick");
 
+		this.setHostname("127.0.0.1");
+		this.setServerPort(25565);
+		this.isCommandBlockEnabled();
+		this.getOpPermissionLevel();
+		this.isSnooperEnabled();
+		this.setBuildLimit(256);
+	}
 
-    public FakeDedicatedServer(File file)
-    {
-        super(file, new ServerPropertiesProvider(new File(file, "server.properties").toPath()), DataFixesManager.getDataFixer(), service, sessionService, profileRepository, new PlayerProfileCache(profileRepository, new File(file, CACHE.getName())), createListenerFactory(), file.getName());
-        logger.info("Starting fake server, Nothing will load or tick");
+	@Override
+	public boolean init()
+	{
+		try
+		{
+			AdvancementLoadFix.buildSortedTrees(Collections.<Advancement>emptySet());
+			final FakeProperties settings = createProperties();
 
-        this.setHostname("127.0.0.1");
-        this.setServerPort(25565);
-        this.isCommandBlockEnabled();
-        this.getOpPermissionLevel();
-        this.isSnooperEnabled();
-        this.setBuildLimit(256);
-    }
+			// Override player list
+			this.setPlayerList(new FakeDedicatedPlayerList(this));
 
-    @Override
-    public boolean init()
-    {
-        try
-        {
-            AdvancementLoadFix.buildSortedTrees(Collections.<Advancement>emptySet());
-            final FakeProperties settings = createProperties();
+			if (this.isSinglePlayer())
+			{
+				this.setHostname("127.0.0.1");
+			} else
+			{
+				this.setOnlineMode(settings.getBooleanProperty("online-mode", true));
+				this.setPreventProxyConnections(settings.getBooleanProperty("prevent-proxy-connections", false));
+				this.setHostname(settings.getStringProperty("server-ip", ""));
+			}
 
-            //Override player list
-            this.setPlayerList(new FakeDedicatedPlayerList(this));
+			this.setCanSpawnAnimals(settings.getBooleanProperty("spawn-animals", true));
+			this.setCanSpawnNPCs(settings.getBooleanProperty("spawn-npcs", true));
+			this.setAllowPvp(settings.getBooleanProperty("pvp", true));
+			this.setAllowFlight(settings.getBooleanProperty("allow-flight", false));
+			this.setResourcePack(settings.getStringProperty("resource-pack", ""), this.loadResourcePackSHA());
+			this.setMOTD(settings.getStringProperty("motd", "A Minecraft Server"));
+			this.setForceGamemode(settings.getBooleanProperty("force-gamemode", false));
+			this.setPlayerIdleTimeout(settings.getIntProperty("player-idle-timeout", 0));
 
-            if (this.isSinglePlayer())
-            {
-                this.setHostname("127.0.0.1");
-            }
-            else
-            {
-                this.setOnlineMode(settings.getBooleanProperty("online-mode", true));
-                this.setPreventProxyConnections(settings.getBooleanProperty("prevent-proxy-connections", false));
-                this.setHostname(settings.getStringProperty("server-ip", ""));
-            }
+			if (settings.getIntProperty("difficulty", 1) < 0)
+			{
+				settings.setProperty("difficulty", Integer.valueOf(0));
+			} else if (settings.getIntProperty("difficulty", 1) > 3)
+			{
+				settings.setProperty("difficulty", Integer.valueOf(3));
+			}
 
-            this.setCanSpawnAnimals(settings.getBooleanProperty("spawn-animals", true));
-            this.setCanSpawnNPCs(settings.getBooleanProperty("spawn-npcs", true));
-            this.setAllowPvp(settings.getBooleanProperty("pvp", true));
-            this.setAllowFlight(settings.getBooleanProperty("allow-flight", false));
-            this.setResourcePack(settings.getStringProperty("resource-pack", ""), this.loadResourcePackSHA());
-            this.setMOTD(settings.getStringProperty("motd", "A Minecraft Server"));
-            this.setForceGamemode(settings.getBooleanProperty("force-gamemode", false));
-            this.setPlayerIdleTimeout(settings.getIntProperty("player-idle-timeout", 0));
+			// this.canSpawnStructures = settings.getBooleanProperty("generate-structures",
+			// true);
+			int i = settings.getIntProperty("gamemode", GameType.SURVIVAL.getID());
+			// this.gameType = WorldSettings.getGameTypeById(i);
+			// LOGGER.info("Default game type: {}", (Object)this.gameType);
+			// InetAddress inetaddress = null;
 
-            if (settings.getIntProperty("difficulty", 1) < 0)
-            {
-                settings.setProperty("difficulty", Integer.valueOf(0));
-            }
-            else if (settings.getIntProperty("difficulty", 1) > 3)
-            {
-                settings.setProperty("difficulty", Integer.valueOf(3));
-            }
+			if (!this.getServerHostname().isEmpty())
+			{
+				// inetaddress = InetAddress.getByName(this.getServerHostname());
+			}
 
-            //this.canSpawnStructures = settings.getBooleanProperty("generate-structures", true);
-            int i = settings.getIntProperty("gamemode", GameType.SURVIVAL.getID());
-            //this.gameType = WorldSettings.getGameTypeById(i);
-            //LOGGER.info("Default game type: {}", (Object)this.gameType);
-            //InetAddress inetaddress = null;
+			if (this.getServerPort() < 0)
+			{
+				// this.setServerPort(settings.getIntProperty("server-port", 25565));
+			}
 
-            if (!this.getServerHostname().isEmpty())
-            {
-                //inetaddress = InetAddress.getByName(this.getServerHostname());
-            }
+			// LOGGER.info("Generating keypair");
+			// this.setKeyPair(CryptManager.generateKeyPair());
+			// LOGGER.info("Starting Minecraft server on {}:{}",
+			// this.getServerHostname().isEmpty()
+			// ? "*" : this.getServerHostname(), Integer.valueOf(this.getServerPort()));
 
-            if (this.getServerPort() < 0)
-            {
-                //this.setServerPort(settings.getIntProperty("server-port", 25565));
-            }
+			// try
+			{
+				// this.getNetworkSystem().addEndpoint(inetaddress, this.getServerPort());
+			}
+			// catch (IOException ioexception)
+			{
+				// LOGGER.warn("**** FAILED TO BIND TO PORT!");
+				// LOGGER.warn("The exception was: {}", (Object)ioexception.toString());
+				// LOGGER.warn("Perhaps a server is already running on that port?");
+				// return false;
+			}
 
-            //LOGGER.info("Generating keypair");
-            //this.setKeyPair(CryptManager.generateKeyPair());
-            //LOGGER.info("Starting Minecraft server on {}:{}", this.getServerHostname().isEmpty() ? "*" : this.getServerHostname(), Integer.valueOf(this.getServerPort()));
+			// if (!this.isServerInOnlineMode())
+			// {
+			// LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
+			// LOGGER.warn("The server will make no attempt to authenticate usernames.
+			// Beware.");
+			// LOGGER.warn("While this makes the game possible to play without internet
+			// access, it
+			// also opens up the ability for hackers to connect with any username they
+			// choose.");
+			// LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the
+			// server.properties
+			// file.");
+			// }
 
-            //try
-            {
-                //this.getNetworkSystem().addEndpoint(inetaddress, this.getServerPort());
-            }
-            //catch (IOException ioexception)
-            {
-                //LOGGER.warn("**** FAILED TO BIND TO PORT!");
-                //LOGGER.warn("The exception was: {}", (Object)ioexception.toString());
-                //LOGGER.warn("Perhaps a server is already running on that port?");
-                //return false;
-            }
+			// if (this.convertFiles())
+			// {
+			// this.getPlayerProfileCache().save();
+			// }
 
-            //if (!this.isServerInOnlineMode())
-            //{
-            //LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
-            //LOGGER.warn("The server will make no attempt to authenticate usernames. Beware.");
-            //LOGGER.warn("While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.");
-            //LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
-            //}
+			if (!settings.tryConvert())
+			{
+				return false;
+			} else
+			{
+				// net.minecraftforge.fml.common.FMLCommonHandler.instance().onServerStarted();
+				// this.setPlayerList(new FakeDedicatedPlayerList(this));
+				long j = System.nanoTime();
 
-            //if (this.convertFiles())
-            //{
-            //this.getPlayerProfileCache().save();
-            //}
+				String s = settings.getStringProperty("level-seed", "");
+				String s1 = settings.getStringProperty("level-type", "DEFAULT");
+				String s2 = settings.getStringProperty("generator-settings", "");
+				long k = (new Random()).nextLong();
 
-            if (!settings.tryConvert())
-            {
-                return false;
-            }
-            else
-            {
-                //net.minecraftforge.fml.common.FMLCommonHandler.instance().onServerStarted();
-                //this.setPlayerList(new FakeDedicatedPlayerList(this));
-                long j = System.nanoTime();
+				if (!s.isEmpty())
+				{
+					try
+					{
+						long l = Long.parseLong(s);
 
+						if (l != 0L)
+						{
+							k = l;
+						}
+					} catch (NumberFormatException var16)
+					{
+						k = (long) s.hashCode();
+					}
+				}
 
-                String s = settings.getStringProperty("level-seed", "");
-                String s1 = settings.getStringProperty("level-type", "DEFAULT");
-                String s2 = settings.getStringProperty("generator-settings", "");
-                long k = (new Random()).nextLong();
+				WorldType worldtype = WorldType.DEFAULT;
 
-                if (!s.isEmpty())
-                {
-                    try
-                    {
-                        long l = Long.parseLong(s);
+				this.isCommandBlockEnabled();
+				this.getOpPermissionLevel();
+				this.isSnooperEnabled();
+				this.getNetworkCompressionThreshold();
+				this.setBuildLimit(settings.getIntProperty("max-build-height", 256));
+				this.setBuildLimit((this.getBuildLimit() + 8) / 16 * 16);
+				this.setBuildLimit(MathHelper.clamp(this.getBuildLimit(), 64, 256));
+				settings.setProperty("max-build-height", Integer.valueOf(this.getBuildLimit()));
+				// TileEntitySkull.setProfileCache(this.getPlayerProfileCache());
+				// TileEntitySkull.setSessionService(this.getMinecraftSessionService());
+				PlayerProfileCache.setOnlineMode(false);
+				// if
+				// (!net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerAboutToStart(this))
+				// return false;
+				// LOGGER.info("Preparing level \"{}\"", (Object) this.getFolderName());
+				// this.loadAllWorlds(this.getFolderName(), this.getFolderName(), k, worldtype,
+				// s2);
+				long i1 = System.nanoTime() - j;
+				String s3 = String.format("%.3fs", (double) i1 / 1.0E9D);
+				// LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", (Object) s3);
 
-                        if (l != 0L)
-                        {
-                            k = l;
-                        }
-                    } catch (NumberFormatException var16)
-                    {
-                        k = (long) s.hashCode();
-                    }
-                }
+				if (settings.getBooleanProperty("enable-query", false))
+				{
+					// LOGGER.info("Starting GS4 status listener");
+					// this.rconQueryThread = new RConThreadQuery(this);
+					// this.rconQueryThread.startThread();
+				}
 
-                WorldType worldtype = WorldType.DEFAULT;
+				if (settings.getBooleanProperty("enable-rcon", false))
+				{
+					// LOGGER.info("Starting remote control listener");
+					// this.rconThread = new RConThreadMain(this);
+					// this.rconThread.startThread();
+				}
 
-                this.isCommandBlockEnabled();
-                this.getOpPermissionLevel();
-                this.isSnooperEnabled();
-                this.getNetworkCompressionThreshold();
-                this.setBuildLimit(settings.getIntProperty("max-build-height", 256));
-                this.setBuildLimit((this.getBuildLimit() + 8) / 16 * 16);
-                this.setBuildLimit(MathHelper.clamp(this.getBuildLimit(), 64, 256));
-                settings.setProperty("max-build-height", Integer.valueOf(this.getBuildLimit()));
-                //TileEntitySkull.setProfileCache(this.getPlayerProfileCache());
-                //TileEntitySkull.setSessionService(this.getMinecraftSessionService());
-                PlayerProfileCache.setOnlineMode(false);
-                //if (!net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerAboutToStart(this)) return false;
-                //LOGGER.info("Preparing level \"{}\"", (Object) this.getFolderName());
-                //this.loadAllWorlds(this.getFolderName(), this.getFolderName(), k, worldtype, s2);
-                long i1 = System.nanoTime() - j;
-                String s3 = String.format("%.3fs", (double) i1 / 1.0E9D);
-                //LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", (Object) s3);
+				Items.AIR.fillItemGroup(ItemGroup.SEARCH, NonNullList.create());
+				// <3 you Grum for this, saves us ~30 patch files! --^
+				// return
+				// net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerStarting(this);
+			}
+		} catch (Exception e)
+		{
+			e.printStackTrace();
+			exceptionHandler.accept("Failed to setup dedicated server due to error: " + e.getMessage());
+			return false;
+		}
+		return true;
+	}
 
-                if (settings.getBooleanProperty("enable-query", false))
-                {
-                    //LOGGER.info("Starting GS4 status listener");
-                    //this.rconQueryThread = new RConThreadQuery(this);
-                    //this.rconQueryThread.startThread();
-                }
+	public int getIntProperty(String p_71327_1_, int p_71327_2_)
+	{
+		return p_71327_2_;
+	}
 
-                if (settings.getBooleanProperty("enable-rcon", false))
-                {
-                    //LOGGER.info("Starting remote control listener");
-                    //this.rconThread = new RConThreadMain(this);
-                    //this.rconThread.startThread();
-                }
+	public String getStringProperty(String p_71330_1_, String p_71330_2_)
+	{
+		return p_71330_2_;
+	}
 
-                Items.AIR.fillItemGroup(ItemGroup.SEARCH, NonNullList.create());
-                // <3 you Grum for this, saves us ~30 patch files! --^
-                //return net.minecraftforge.fml.common.FMLCommonHandler.instance().handleServerStarting(this);
-            }
-        } catch (Exception e)
-        {
-            e.printStackTrace();
-            exceptionHandler.accept("Failed to setup dedicated server due to error: " + e.getMessage());
-            return false;
-        }
-        return true;
-    }
+	public boolean getBooleanProperty(String p_71332_1_, boolean p_71332_2_)
+	{
+		return p_71332_2_;
+	}
 
-    public int getIntProperty(String p_71327_1_, int p_71327_2_)
-    {
-        return p_71327_2_;
-    }
+	public void setProperty(String p_71328_1_, Object p_71328_2_)
+	{
+	}
 
-    public String getStringProperty(String p_71330_1_, String p_71330_2_)
-    {
-        return p_71330_2_;
-    }
+	public void saveProperties()
+	{
+	}
 
-    public boolean getBooleanProperty(String p_71332_1_, boolean p_71332_2_)
-    {
-        return p_71332_2_;
-    }
+	public int getOpPermissionLevel()
+	{
+		return 4;
+	}
 
-    public void setProperty(String p_71328_1_, Object p_71328_2_)
-    {
+	@Override
+	public void setPlayerIdleTimeout(int idleTimeout)
+	{
+	}
 
-    }
+	@Override
+	public boolean canStructuresSpawn()
+	{
+		return false;
+	}
 
-    public void saveProperties()
-    {
+	@Override
+	protected boolean convertFiles()
+	{
+		return false;
+	}
 
-    }
+	@Override
+	public boolean isCommandBlockEnabled()
+	{
+		return false;
+	}
 
+	@Override
+	public int getSpawnProtectionSize()
+	{
+		return 0;
+	}
 
-    public int getOpPermissionLevel()
-    {
-        return 4;
-    }
+	/** Adds the server info, including from theWorldServer, to the crash report. */
+	@Override
+	public CrashReport addServerInfoToCrashReport(CrashReport p_71230_1_)
+	{
+		return p_71230_1_;
+	}
 
-    @Override
-    public void setPlayerIdleTimeout(int idleTimeout)
-    {
+	@Override
+	public boolean getAllowNether()
+	{
+		return false;
+	}
 
-    }
+	@Override
+	public boolean allowSpawnMonsters()
+	{
+		return false;
+	}
 
-    @Override
-    public boolean canStructuresSpawn()
-    {
-        return false;
-    }
+	@Override
+	public void fillSnooper(Snooper playerSnooper)
+	{
+	}
 
-    @Override
-    protected boolean convertFiles()
-    {
-        return false;
-    }
+	public boolean isSnooperEnabled()
+	{
+		return false;
+	}
 
-    @Override
-    public boolean isCommandBlockEnabled()
-    {
-        return false;
-    }
+	public void addPendingCommand(String p_71331_1_, ICommandSource p_71331_2_)
+	{
+		// this.pendingCommandList.add(new ServerCommand(p_71331_1_, p_71331_2_));
+	}
 
-    @Override
-    public int getSpawnProtectionSize()
-    {
-        return 0;
-    }
+	@Override
+	public void executePendingCommands()
+	{
+		/*
+		 * while (!this.pendingCommandList.isEmpty()) { ServerCommand servercommand =
+		 * (ServerCommand) this.pendingCommandList.remove(0);
+		 * this.getCommandManager().executeCommand(servercommand.sender,
+		 * servercommand.command); }
+		 */
+	}
 
+	public void dispose()
+	{
+	}
 
-    /**
-     * Adds the server info, including from theWorldServer, to the crash report.
-     */
-    @Override
-    public CrashReport addServerInfoToCrashReport(CrashReport p_71230_1_)
-    {
-        return p_71230_1_;
-    }
+	protected FakeProperties createProperties()
+	{
+		return new FakeProperties();
+	}
 
-    @Override
-    public boolean getAllowNether()
-    {
-        return false;
-    }
+	static IChunkStatusListenerFactory createListenerFactory()
+	{
+		return distance -> new IChunkStatusListener()
+		{
+			@Override
+			public void start(ChunkPos chunkPos)
+			{
+			}
 
-    @Override
-    public boolean allowSpawnMonsters()
-    {
-        return false;
-    }
+			@Override
+			public void statusChanged(ChunkPos chunkPos, ChunkStatus status)
+			{
+			}
 
-    @Override
-    public void fillSnooper(Snooper playerSnooper)
-    {
+			@Override
+			public void stop()
+			{
+			}
+		};
+	}
 
-    }
+	protected static class FakeProperties
+	{
+		private final Map<String, Object> properties = new HashMap<>();
 
-    public boolean isSnooperEnabled()
-    {
-        return false;
-    }
+		public int getIntProperty(String key, int defaultValue)
+		{
+			Object value = properties.get(key);
+			return value instanceof Number ? ((Number) value).intValue() : defaultValue;
+		}
 
-    public void addPendingCommand(String p_71331_1_, ICommandSource p_71331_2_)
-    {
-        //this.pendingCommandList.add(new ServerCommand(p_71331_1_, p_71331_2_));
-    }
+		public String getStringProperty(String key, String defaultValue)
+		{
+			Object value = properties.get(key);
+			return value instanceof String ? (String) value : defaultValue;
+		}
 
-    @Override
-    public void executePendingCommands()
-    {
-        /*while (!this.pendingCommandList.isEmpty())
-        {
-            ServerCommand servercommand = (ServerCommand) this.pendingCommandList.remove(0);
-            this.getCommandManager().executeCommand(servercommand.sender, servercommand.command);
-        }*/
-    }
+		public boolean getBooleanProperty(String key, boolean defaultValue)
+		{
+			Object value = properties.get(key);
+			return value instanceof Boolean ? (Boolean) value : defaultValue;
+		}
 
-    public void dispose()
-    {
-    }
+		public void setProperty(String key, Object value)
+		{
+			properties.put(key, value);
+		}
 
-    protected FakeProperties createProperties()
-    {
-        return new FakeProperties();
-    }
+		public boolean hasProperty(String key)
+		{
+			return properties.containsKey(key);
+		}
 
-    static IChunkStatusListenerFactory createListenerFactory()
-    {
-        return distance -> new IChunkStatusListener()
-        {
-            @Override
-            public void start(ChunkPos chunkPos) { }
+		public void removeProperty(String key)
+		{
+			properties.remove(key);
+		}
 
-            @Override
-            public void statusChanged(ChunkPos chunkPos, ChunkStatus status) { }
+		public void saveProperties()
+		{
+		}
 
-            @Override
-            public void stop() { }
-        };
-    }
-
-    protected static class FakeProperties
-    {
-        private final Map<String, Object> properties = new HashMap<>();
-
-        public int getIntProperty(String key, int defaultValue)
-        {
-            Object value = properties.get(key);
-            return value instanceof Number ? ((Number) value).intValue() : defaultValue;
-        }
-
-        public String getStringProperty(String key, String defaultValue)
-        {
-            Object value = properties.get(key);
-            return value instanceof String ? (String) value : defaultValue;
-        }
-
-        public boolean getBooleanProperty(String key, boolean defaultValue)
-        {
-            Object value = properties.get(key);
-            return value instanceof Boolean ? (Boolean) value : defaultValue;
-        }
-
-        public void setProperty(String key, Object value) { properties.put(key, value); }
-        public boolean hasProperty(String key) { return properties.containsKey(key); }
-        public void removeProperty(String key) { properties.remove(key); }
-        public void saveProperties() { }
-        public boolean tryConvert() { return true; }
-    }
+		public boolean tryConvert()
+		{
+			return true;
+		}
+	}
 }

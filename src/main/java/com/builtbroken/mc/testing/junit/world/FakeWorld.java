@@ -7,20 +7,22 @@ import net.minecraft.world.WorldType;
 import net.minecraft.world.storage.WorldInfo;
 
 /**
- * Fake world that creates a single chunk to work out of
- * Created by robert on 11/20/2014.
+ * Fake world that creates a single chunk to work out of Created by robert on
+ * 11/20/2014.
  */
 public class FakeWorld extends AbstractFakeWorld
 {
-    public FakeWorld(FakeWorldSaveHandler saveHandler, WorldSettings settings, FakeWorldProvider worldProvider, boolean client) {
-        super(saveHandler.loadWorldInfo(), worldProvider.getDimensionType(), new Profiler(0L, () -> 0), client);
-    }
+	public FakeWorld(FakeWorldSaveHandler saveHandler, WorldSettings settings, FakeWorldProvider worldProvider,
+			boolean client)
+	{
+		super(saveHandler.loadWorldInfo(), worldProvider.getDimensionType(), new Profiler(0L, () -> 0), client);
+	}
 
-    public static FakeWorld newWorld(String name)
-    {
-        WorldSettings settings = new WorldSettings(0, GameType.SURVIVAL, false, false, WorldType.FLAT);
-        WorldInfo worldInfo = new WorldInfo(settings, name);
-        FakeWorldSaveHandler handler = new FakeWorldSaveHandler(worldInfo);
-        return new FakeWorld(handler, settings, new FakeWorldProvider(), false);
-    }
+	public static FakeWorld newWorld(String name)
+	{
+		WorldSettings settings = new WorldSettings(0, GameType.SURVIVAL, false, false, WorldType.FLAT);
+		WorldInfo worldInfo = new WorldInfo(settings, name);
+		FakeWorldSaveHandler handler = new FakeWorldSaveHandler(worldInfo);
+		return new FakeWorld(handler, settings, new FakeWorldProvider(), false);
+	}
 }

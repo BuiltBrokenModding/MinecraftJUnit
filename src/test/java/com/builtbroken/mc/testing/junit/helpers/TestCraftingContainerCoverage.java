@@ -9,23 +9,22 @@ import org.junit.jupiter.api.Test;
 
 public class TestCraftingContainerCoverage
 {
-    @Test
-    public void testContainerInteractionAndEmptyTransfer()
-    {
-        Bootstrap.register();
-        TestManager manager = new TestManager("crafting-container", Assertions::fail);
-        try
-        {
-            TestPlayer player = manager.getPlayer();
-            TestCraftingContainer container = new TestCraftingContainer(player);
+	@Test
+	public void testContainerInteractionAndEmptyTransfer()
+	{
+		Bootstrap.register();
+		TestManager manager = new TestManager("crafting-container", Assertions::fail);
+		try
+		{
+			TestPlayer player = manager.getPlayer();
+			TestCraftingContainer container = new TestCraftingContainer(player);
 
-            Assertions.assertTrue(container.canInteractWith(player));
-            Assertions.assertFalse(container.canInteractWith(null));
-            Assertions.assertSame(ItemStack.EMPTY, container.transferStackInSlot(player, 0));
-        }
-        finally
-        {
-            manager.tearDownTest();
-        }
-    }
+			Assertions.assertTrue(container.canInteractWith(player));
+			Assertions.assertFalse(container.canInteractWith(null));
+			Assertions.assertSame(ItemStack.EMPTY, container.transferStackInSlot(player, 0));
+		} finally
+		{
+			manager.tearDownTest();
+		}
+	}
 }

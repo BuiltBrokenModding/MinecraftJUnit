@@ -8,11 +8,25 @@ buildscript {
     }
 }
 
+plugins {
+    id 'com.diffplug.gradle.spotless' version '4.5.1'
+}
+
 apply plugin: 'java'
 apply plugin: 'idea'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'jacoco'
+
+spotless {
+    lineEndings 'UNIX'
+    java {
+        eclipse().configFile('spotless.eclipseformat.xml')
+        encoding 'UTF-8'
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 def javaVersion = JavaVersion.VERSION_1_8
 def ideaJdkName = javaVersion.toString()

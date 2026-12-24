@@ -5,8 +5,8 @@ import net.minecraft.world.gen.ChunkGenerator;
 
 public class ChunkProviderEmpty extends ChunkProviderServer
 {
-    public ChunkProviderEmpty(World world, ChunkGenerator<?> generator)
-    {
-        super(world, generator);
-    }
+	public ChunkProviderEmpty(World world, ChunkGenerator<?> generator)
+	{
+		super(world, generator);
+	}
 }
