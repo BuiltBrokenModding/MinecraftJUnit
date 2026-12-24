@@ -8,7 +8,6 @@ public class TestCapabilityUtilsCoverage
 	@Test
 	public void testCapabilityLookupErrorPaths()
 	{
-		Assertions.assertNotNull(new CapabilityUtils());
 		Assertions.assertThrows(IllegalStateException.class,
 				() -> CapabilityUtils.getCapabilityForClass(UnregisteredCapability.class, "missingProvidersField"));
 		Assertions.assertThrows(IllegalStateException.class,

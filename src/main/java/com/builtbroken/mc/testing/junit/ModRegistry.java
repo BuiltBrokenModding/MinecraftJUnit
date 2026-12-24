@@ -1,6 +1,8 @@
 package com.builtbroken.mc.testing.junit;
 
 import java.lang.reflect.Constructor;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -12,6 +14,7 @@ import net.minecraft.util.registry.Registry;
  * MC or Forge. This should only be used for JUnit tests and never for actual
  * mod. Created by robert on 11/23/2014.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ModRegistry
 {
 	/**

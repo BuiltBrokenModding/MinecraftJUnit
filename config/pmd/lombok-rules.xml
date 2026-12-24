@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<ruleset name="MinecraftJUnit Lombok Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+    <description>Enforce Lombok constructor conventions used by this project.</description>
+
+    <rule name="UseLombokNoArgsConstructor"
+          language="java"
+          message="Replace an explicit empty no-argument constructor with Lombok @NoArgsConstructor."
+          class="net.sourceforge.pmd.lang.rule.XPathRule">
+        <description>Prefer Lombok constructor annotations over manually written empty constructors.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                    //ConstructorDeclaration[
+                        FormalParameters[count(*) = 0]
+                        and not(BlockStatement)
+                        and not(ExplicitConstructorInvocation)
+                    ]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+
+    <rule name="AnnotateUtilityClassConstructor"
+          language="java"
+          message="Use @NoArgsConstructor(access = AccessLevel.PRIVATE) for utility classes."
+          class="net.sourceforge.pmd.lang.rule.XPathRule">
+        <description>Require Lombok to generate a private no-argument constructor for static-only utility classes.</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+                    //TypeDeclaration[
+                        not(Annotation[
+                            pmd-java:typeIs('lombok.NoArgsConstructor')
+                            and NormalAnnotation/MemberValuePairs/MemberValuePair[
+                                @MemberName = 'access'
+                                and .//Name[@Image = 'AccessLevel.PRIVATE']
+                            ]
+                        ])
+                    ]/ClassOrInterfaceDeclaration[
+                        @Interface = 'false'
+                        and @Abstract = 'false'
+                        and not(ExtendsList)
+                    ]/ClassOrInterfaceBody[
+                        ClassOrInterfaceBodyDeclaration/MethodDeclaration
+                        and count(ClassOrInterfaceBodyDeclaration/MethodDeclaration)
+                            = count(ClassOrInterfaceBodyDeclaration/MethodDeclaration[@Static = 'true'])
+                        and count(ClassOrInterfaceBodyDeclaration/FieldDeclaration)
+                            = count(ClassOrInterfaceBodyDeclaration/FieldDeclaration[@Static = 'true'])
+                        and not(ClassOrInterfaceBodyDeclaration/ConstructorDeclaration)
+                    ]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

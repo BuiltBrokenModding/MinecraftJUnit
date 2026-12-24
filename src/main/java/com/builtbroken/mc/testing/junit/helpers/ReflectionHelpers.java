@@ -2,8 +2,11 @@ package com.builtbroken.mc.testing.junit.helpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /** Created by Dark(DarkGuardsman, Robert) on 12/26/2019. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReflectionHelpers
 {
 

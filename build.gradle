@@ -24,6 +24,7 @@ pmd {
     consoleOutput = true
     ignoreFailures = false
     ruleSets = ['category/java/errorprone.xml', 'category/java/bestpractices.xml']
+    ruleSetFiles = files('config/pmd/lombok-rules.xml')
 }
 
 spotless {

@@ -13,12 +13,6 @@ import org.junit.jupiter.api.Test;
 public class TestModRegistry
 {
 	@Test
-	public void testRegistryUtilityCanBeInstantiated()
-	{
-		Assertions.assertNotNull(new ModRegistry());
-	}
-
-	@Test
 	public void testInvalidBlockItemDoesNotPartiallyRegisterBlock()
 	{
 		ResourceLocation id = new ResourceLocation("minecraftjunit", "invalid_item_block");

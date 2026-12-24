@@ -20,7 +20,6 @@ public class TestUtilityCoverage
 	@Test
 	public void testReflectionHelpersSetFieldsAndReportFailures() throws Exception
 	{
-		Assertions.assertNotNull(new ReflectionHelpers());
 		ReflectionTarget target = new ReflectionTarget();
 		Field finalField = ReflectionTarget.class.getDeclaredField("finalValue");
 
