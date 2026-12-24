@@ -1,7 +1,8 @@
 package com.builtbroken.mc.testing.junit.helpers;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Container;
+import net.minecraft.inventory.container.Container;
+import net.minecraft.inventory.container.ContainerType;
 import net.minecraft.item.ItemStack;
 
 final class TestCraftingContainer extends Container
@@ -10,6 +11,7 @@ final class TestCraftingContainer extends Container
 
     TestCraftingContainer(PlayerEntity player)
     {
+        super(ContainerType.CRAFTING, 0);
         this.player = player;
     }
 

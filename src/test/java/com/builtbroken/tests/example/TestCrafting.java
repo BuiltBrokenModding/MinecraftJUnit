@@ -3,6 +3,7 @@ package com.builtbroken.tests.example;
 import com.builtbroken.mc.testing.junit.TestManager;
 import com.builtbroken.mc.testing.junit.helpers.CraftingHelper;
 import com.builtbroken.mc.testing.junit.helpers.CraftingGridType;
+import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import net.minecraft.item.Item;
@@ -20,6 +21,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Paths;
 import java.util.Arrays;
 
 public class TestCrafting
@@ -59,7 +63,47 @@ public class TestCrafting
                 new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.OAK_PLANKS),
                 new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.OAK_PLANKS));
 
-        Assertions.assertEquals(new ItemStack(Items.CRAFTING_TABLE), result);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.CRAFTING_TABLE), result));
+    }
+
+    @Test
+    public void testLoadVanillaRecipesAndCraft() throws IOException
+    {
+        int recipeCount = RecipeLoadingHelper.loadVanillaRecipes(world);
+
+        Assertions.assertTrue(recipeCount > 0);
+        IRecipe<?> oakPlanksRecipe = world.getRecipeManager().getRecipe(new ResourceLocation("minecraft", "oak_planks")).orElse(null);
+        Assertions.assertNotNull(oakPlanksRecipe);
+        Assertions.assertTrue(oakPlanksRecipe.getIngredients().get(0).test(new ItemStack(Items.OAK_LOG)));
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
+                CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
+
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.OAK_PLANKS, 4), result));
+    }
+
+    @Test
+    public void testLoadSelectedRecipeFileAndCraft() throws IOException, URISyntaxException
+    {
+        RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("minecraftjunit", "file_recipe"),
+                Paths.get(TestCrafting.class.getResource("/data/minecraftjunit/recipes/file_recipe.json").toURI()));
+
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
+                CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
+
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.OAK_PLANKS, 4), result));
+    }
+
+    @Test
+    public void testLoadRecipePackageAndCraft() throws IOException
+    {
+        int recipeCount = RecipeLoadingHelper.loadRecipes(world, TestCrafting.class, "minecraftjunit");
+
+        Assertions.assertEquals(2, recipeCount);
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.STICK, 4),
+                CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_PLANKS),
+                new ItemStack(Items.OAK_PLANKS));
+
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.STICK, 4), result));
     }
 
     @Test
@@ -72,7 +116,7 @@ public class TestCrafting
                 CraftingGridType.PLAYER_INVENTORY,
                 new ItemStack(Items.BOWL), new ItemStack(Items.BROWN_MUSHROOM), new ItemStack(Items.RED_MUSHROOM));
 
-        Assertions.assertEquals(new ItemStack(Items.MUSHROOM_STEW), result);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.MUSHROOM_STEW), result));
     }
 
     @Test
@@ -95,7 +139,7 @@ public class TestCrafting
                 ItemStack.EMPTY, new ItemStack(Items.COAL), ItemStack.EMPTY,
                 ItemStack.EMPTY, sticks);
 
-        Assertions.assertEquals(new ItemStack(Items.TORCH, 4), torches);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.TORCH, 4), torches));
     }
 
     @Test
@@ -107,7 +151,7 @@ public class TestCrafting
                 CraftingGridType.PLAYER_INVENTORY,
                 new ItemStack(Items.COAL), new ItemStack(Items.STICK));
 
-        Assertions.assertEquals(new ItemStack(Items.TORCH, 4), result);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.TORCH, 4), result));
     }
 
     @Test
@@ -121,7 +165,7 @@ public class TestCrafting
                 new ItemStack(Items.STICK), new ItemStack(Items.STICK), new ItemStack(Items.STICK),
                 new ItemStack(Items.STICK), new ItemStack(Items.STICK));
 
-        Assertions.assertEquals(new ItemStack(Items.BOWL), result);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.BOWL), result));
     }
 
     @Test
@@ -147,7 +191,7 @@ public class TestCrafting
                 new ItemStack(Items.STICK), new ItemStack(Items.STICK), new ItemStack(Items.STICK),
                 new ItemStack(Items.STICK), new ItemStack(Items.STICK));
 
-        Assertions.assertEquals(new ItemStack(Items.BOWL), result);
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.BOWL), result));
     }
 
     @Test
