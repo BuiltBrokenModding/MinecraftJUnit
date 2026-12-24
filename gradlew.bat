@@ -16,34 +16,29 @@ set APP_HOME=%DIRNAME%
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS=
 
-@rem Find java.exe
-if defined JAVA_HOME goto findJavaFromJavaHome
+@rem ForgeGradle 3 requires Java 8; prefer explicit Java 8 settings, then common install locations.
+set "JAVA_EXE="
+if defined JAVA8_HOME call :validateJava8 "%JAVA8_HOME%"
+if not defined JAVA_EXE if defined JAVA_HOME call :validateJava8 "%JAVA_HOME%"
+for /d %%D in ("%ProgramFiles%\Eclipse Adoptium\jdk-8*" "%ProgramFiles%\Java\jdk1.8*" "%ProgramFiles%\Java\jdk-8*" "%ProgramFiles%\Amazon Corretto\jdk8*") do if not defined JAVA_EXE call :validateJava8 "%%~D"
 
-set JAVA_EXE=java.exe
-%JAVA_EXE% -version >NUL 2>&1
-if "%ERRORLEVEL%" == "0" goto init
+if not defined JAVA_EXE (
+    echo.
+    echo ERROR: This project requires a Java 8 JDK to run ForgeGradle.
+    echo Set JAVA8_HOME to its installation directory or install Java 8 in a standard location.
+    echo.
+    goto fail
+)
 
-echo.
-echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
-echo.
-echo Please set the JAVA_HOME variable in your environment to match the
-echo location of your Java installation.
+goto init
 
-goto fail
-
-:findJavaFromJavaHome
-set JAVA_HOME=%JAVA_HOME:"=%
-set JAVA_EXE=%JAVA_HOME%/bin/java.exe
-
-if exist "%JAVA_EXE%" goto init
-
-echo.
-echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME%
-echo.
-echo Please set the JAVA_HOME variable in your environment to match the
-echo location of your Java installation.
-
-goto fail
+:validateJava8
+if not exist "%~1\bin\javac.exe" exit /b 0
+"%~1\bin\javac.exe" -version 2>&1 | findstr /C:"1.8." >NUL
+if errorlevel 1 exit /b 0
+set "JAVA_HOME=%~1"
+set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
+exit /b 0
 
 :init
 @rem Get command-line arguments, handling Windows variants

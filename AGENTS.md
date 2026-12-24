@@ -13,13 +13,12 @@ This file provides guidance for AI coding agents working in this repository.
 
 ## Common Commands
 
-Minecraft 1.14.4 uses ForgeGradle 3 with Gradle 4.10.3; run Gradle itself with a Java 8 JDK. Setting `sourceCompatibility` and `targetCompatibility` in `build.gradle` controls compiled bytecode and does not select Gradle's runtime JVM.
+Minecraft 1.14.4 uses ForgeGradle 3 with Gradle 4.10.3; run Gradle itself with a Java 8 JDK. Setting `sourceCompatibility` and `targetCompatibility` in `build.gradle` controls compiled bytecode and does not select Gradle's runtime JVM. On Windows, `gradlew.bat` validates `JAVA8_HOME` and `JAVA_HOME`, then searches common JDK installation locations for Java 8, so new PowerShell sessions do not depend on session-only configuration.
 
-Before running Gradle, point `JAVA_HOME` to an installed Java 8 JDK and add its `bin` directory to `Path` in the current PowerShell session:
+If Java 8 is installed in a non-standard location, set `JAVA8_HOME` to its JDK directory (or set `JAVA_HOME` to Java 8) before running Gradle:
 
 ```powershell
-$env:JAVA_HOME = '<path-to-jdk-8>'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+$env:JAVA8_HOME = '<path-to-jdk-8>'
 ```
 
 Verify the wrapper is using Java 8 with `.\gradlew.bat --version`; the `JVM` line should report `1.8`. Then run these commands from the repository root in that same PowerShell session:
