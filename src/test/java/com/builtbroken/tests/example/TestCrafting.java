@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
+import net.minecraft.item.crafting.ShapedRecipe;
 import net.minecraft.item.crafting.ShapelessRecipe;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
@@ -44,6 +45,57 @@ public class TestCrafting
     public static void afterAllTests()
     {
         testManager.tearDownTest();
+    }
+
+    @Test
+    public void testVanillaShapedCraftingTableRecipe()
+    {
+        registerRecipes(vanillaShapedRecipe("crafting_table", new ItemStack(Items.CRAFTING_TABLE), 2, 2,
+                Ingredient.fromItems(Items.OAK_PLANKS), Ingredient.fromItems(Items.OAK_PLANKS),
+                Ingredient.fromItems(Items.OAK_PLANKS), Ingredient.fromItems(Items.OAK_PLANKS)));
+
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.CRAFTING_TABLE),
+                CraftingGridType.PLAYER_INVENTORY,
+                new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.OAK_PLANKS),
+                new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.OAK_PLANKS));
+
+        Assertions.assertEquals(new ItemStack(Items.CRAFTING_TABLE), result);
+    }
+
+    @Test
+    public void testVanillaShapelessMushroomStewRecipe()
+    {
+        registerRecipes(vanillaShapelessRecipe("mushroom_stew", new ItemStack(Items.MUSHROOM_STEW),
+                Items.RED_MUSHROOM, Items.BROWN_MUSHROOM, Items.BOWL));
+
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.MUSHROOM_STEW),
+                CraftingGridType.PLAYER_INVENTORY,
+                new ItemStack(Items.BOWL), new ItemStack(Items.BROWN_MUSHROOM), new ItemStack(Items.RED_MUSHROOM));
+
+        Assertions.assertEquals(new ItemStack(Items.MUSHROOM_STEW), result);
+    }
+
+    @Test
+    public void testVanillaRecipeChainFromOakLogToTorches()
+    {
+        registerRecipes(
+                vanillaShapelessRecipe("oak_planks", new ItemStack(Items.OAK_PLANKS, 4), Items.OAK_LOG),
+                vanillaShapedRecipe("stick", new ItemStack(Items.STICK, 4), 1, 2,
+                        Ingredient.fromItems(Items.OAK_PLANKS), Ingredient.fromItems(Items.OAK_PLANKS)),
+                vanillaShapedRecipe("torch", new ItemStack(Items.TORCH, 4), 1, 2,
+                        Ingredient.fromItems(Items.COAL, Items.CHARCOAL), Ingredient.fromItems(Items.STICK)));
+
+        ItemStack planks = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
+                CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
+        ItemStack sticks = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.STICK, 4),
+                CraftingGridType.CRAFTING_TABLE,
+                planks, ItemStack.EMPTY, ItemStack.EMPTY, planks);
+        ItemStack torches = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.TORCH, 4),
+                CraftingGridType.CRAFTING_TABLE,
+                ItemStack.EMPTY, new ItemStack(Items.COAL), ItemStack.EMPTY,
+                ItemStack.EMPTY, sticks);
+
+        Assertions.assertEquals(new ItemStack(Items.TORCH, 4), torches);
     }
 
     @Test
@@ -117,6 +169,33 @@ public class TestCrafting
         }
 
         ShapelessRecipe recipe = new ShapelessRecipe(new ResourceLocation("minecraftjunit", id), "", output, recipeIngredients);
-        world.getRecipeManager().func_223389_a(Arrays.<IRecipe<?>>asList(recipe));
+        registerRecipes(recipe);
+    }
+
+    private ShapelessRecipe vanillaShapelessRecipe(String id, ItemStack output, Item... ingredients)
+    {
+        NonNullList<Ingredient> recipeIngredients = NonNullList.withSize(ingredients.length, Ingredient.EMPTY);
+        for (int i = 0; i < ingredients.length; i++)
+        {
+            recipeIngredients.set(i, Ingredient.fromItems(ingredients[i]));
+        }
+
+        return new ShapelessRecipe(new ResourceLocation("minecraft", id), "", output, recipeIngredients);
+    }
+
+    private ShapedRecipe vanillaShapedRecipe(String id, ItemStack output, int width, int height, Ingredient... ingredients)
+    {
+        NonNullList<Ingredient> recipeIngredients = NonNullList.withSize(ingredients.length, Ingredient.EMPTY);
+        for (int i = 0; i < ingredients.length; i++)
+        {
+            recipeIngredients.set(i, ingredients[i]);
+        }
+
+        return new ShapedRecipe(new ResourceLocation("minecraft", id), "", width, height, recipeIngredients, output);
+    }
+
+    private void registerRecipes(IRecipe<?>... recipes)
+    {
+        world.getRecipeManager().func_223389_a(Arrays.<IRecipe<?>>asList(recipes));
     }
 }
