@@ -15,6 +15,7 @@ import com.mojang.authlib.GameProfile;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.util.LinkedList;
+import java.util.Deque;
 import java.util.Queue;
 import java.util.UUID;
 
@@ -27,7 +28,8 @@ public class TestPlayer extends ServerPlayerEntity
     private static GameProfile PROFILE_DEFAULT = new GameProfile(UUID.fromString("41C82C87-7AfB-4024-BA57-13D2C99CAE76"), "[UNIT_TESTER]");
 
     public final Queue<ImmutablePair<Stat<?>, Integer>> statsReceived = new LinkedList();
-    public final Queue<ITextComponent> messages = new LinkedList();
+    private final Deque<ITextComponent> messageQueue = new LinkedList<>();
+    public final Queue<ITextComponent> messages = messageQueue;
 
     /**
      * Only constructor for this class
@@ -61,11 +63,12 @@ public class TestPlayer extends ServerPlayerEntity
     @Override
     public void sendMessage(ITextComponent component)
     {
-        this.messages.offer(component);
+        this.messageQueue.offer(component);
     }
 
     public String pollLastMessage() {
-        return messages.poll().getString();
+        ITextComponent message = messageQueue.pollLast();
+        return message == null ? null : message.getString();
     }
 
     @Override

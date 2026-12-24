@@ -33,7 +33,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.Proxy;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +41,7 @@ import java.util.function.Consumer;
 
 public class FakeDedicatedServer extends DedicatedServer
 {
-    public static Consumer<String> exceptionHandler = (string) -> new RuntimeException(string);
+    public static Consumer<String> exceptionHandler = message -> { throw new RuntimeException(message); };
 
     private static final Logger logger = LogManager.getLogger();
 
@@ -57,19 +56,6 @@ public class FakeDedicatedServer extends DedicatedServer
     public FakeDedicatedServer(File file)
     {
         super(file, new ServerPropertiesProvider(new File(file, "server.properties").toPath()), DataFixesManager.getDataFixer(), service, sessionService, profileRepository, new PlayerProfileCache(profileRepository, new File(file, CACHE.getName())), createListenerFactory(), file.getName());
-        Set<Thread> threadSet = Thread.getAllStackTraces().keySet();
-        Thread[] threadArray = threadSet.toArray(new Thread[threadSet.size()]);
-
-        //http://stackoverflow.com/questions/15370120/get-thread-by-name
-        for (Thread t : threadArray)
-        {
-            if (t.getName().equals("Server Infinisleeper"))
-            {
-                System.out.println("Killed 'Server Infinisleeper' thread");
-                t.stop();
-            }
-        }
-
         logger.info("Starting fake server, Nothing will load or tick");
 
         this.setHostname("127.0.0.1");
@@ -244,6 +230,7 @@ public class FakeDedicatedServer extends DedicatedServer
         {
             e.printStackTrace();
             exceptionHandler.accept("Failed to setup dedicated server due to error: " + e.getMessage());
+            return false;
         }
         return true;
     }

@@ -72,20 +72,31 @@ public final class RecipeLoadingHelper
         Objects.requireNonNull(recipeId, "recipeId");
         Objects.requireNonNull(recipeFile, "recipeFile");
         RecipeResource resource = new RecipeResource(recipeId, recipeFile.toUri().toURL());
-        loadItemTags(RecipeLoadingHelper.class, Collections.singletonList(resource));
-
-        IRecipe<?> recipe;
-        try (InputStream input = Files.newInputStream(recipeFile))
+        synchronized (ItemTags.getCollection())
         {
-            recipe = readRecipe(recipeId, input);
-        }
+            Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags();
+            try
+            {
+                loadItemTags(RecipeLoadingHelper.class, Collections.singletonList(resource));
 
-        if (recipe == null)
-        {
-            return false;
+                IRecipe<?> recipe;
+                try (InputStream input = Files.newInputStream(recipeFile))
+                {
+                    recipe = readRecipe(recipeId, input);
+                }
+
+                if (recipe == null)
+                {
+                    return false;
+                }
+                world.getRecipeManager().func_223389_a(Collections.singletonList(recipe));
+                return true;
+            }
+            finally
+            {
+                ItemTags.getCollection().registerAll(previousTags);
+            }
         }
-        world.getRecipeManager().func_223389_a(Collections.singletonList(recipe));
-        return true;
     }
 
     /**
@@ -117,8 +128,7 @@ public final class RecipeLoadingHelper
             }
         }
 
-        loadItemTags(RecipeLoadingHelper.class, resources);
-        return loadResources(world, resources);
+        return loadResourcesWithItemTags(world, RecipeLoadingHelper.class, resources);
     }
 
     /**
@@ -155,8 +165,25 @@ public final class RecipeLoadingHelper
             throw new IOException("No recipe resources found at " + recipeRoot);
         }
 
-        loadItemTags(modClass, resources);
-        return loadResources(world, resources);
+        return loadResourcesWithItemTags(world, modClass, resources);
+    }
+
+    private static int loadResourcesWithItemTags(World world, Class<?> resourceClass,
+                                                 List<RecipeResource> resources) throws IOException
+    {
+        synchronized (ItemTags.getCollection())
+        {
+            Map<ResourceLocation, Tag.Builder<Item>> previousTags = copyItemTags();
+            try
+            {
+                loadItemTags(resourceClass, resources);
+                return loadResources(world, resources);
+            }
+            finally
+            {
+                ItemTags.getCollection().registerAll(previousTags);
+            }
+        }
     }
 
     private static void addResourcesFromClasspath(ClassLoader classLoader, String recipeRoot, String namespace,
@@ -344,18 +371,7 @@ public final class RecipeLoadingHelper
             throw new IllegalStateException("No class loader is available to find item tag resources");
         }
 
-        Map<ResourceLocation, Tag.Builder<Item>> tagBuilders = new LinkedHashMap<>();
-        for (ResourceLocation tagId : ItemTags.getCollection().getRegisteredTags())
-        {
-            Tag<Item> existingTag = ItemTags.getCollection().get(tagId);
-            if (existingTag != null)
-            {
-                Tag.Builder<Item> builder = Tag.Builder.create();
-                existingTag.getAllElements().forEach(builder::add);
-                tagBuilders.put(tagId, builder);
-            }
-        }
-
+        Map<ResourceLocation, Tag.Builder<Item>> tagBuilders = copyItemTags();
         Set<ResourceLocation> referencedTags = new HashSet<>();
         for (RecipeResource recipeResource : recipeResources)
         {
@@ -380,6 +396,18 @@ public final class RecipeLoadingHelper
         {
             ItemTags.getCollection().registerAll(tagBuilders);
         }
+    }
+
+    private static Map<ResourceLocation, Tag.Builder<Item>> copyItemTags()
+    {
+        Map<ResourceLocation, Tag.Builder<Item>> tagBuilders = new LinkedHashMap<>();
+        for (Map.Entry<ResourceLocation, Tag<Item>> entry : ItemTags.getCollection().getTagMap().entrySet())
+        {
+            Tag.Builder<Item> builder = Tag.Builder.create();
+            entry.getValue().getAllElements().forEach(builder::add);
+            tagBuilders.put(entry.getKey(), builder);
+        }
+        return tagBuilders;
     }
 
     private static void collectItemTagReferences(JsonElement element, Set<ResourceLocation> referencedTags)

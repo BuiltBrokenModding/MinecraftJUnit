@@ -7,7 +7,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.Registry;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 
 /**
  * In-Between registry for anything that a mod normally needs to register with MC or Forge.
@@ -37,34 +36,33 @@ public class ModRegistry
     public static <B extends Block> B registerBlock(B block, Class<? extends BlockItem> itemclass, String name)
     {
         ResourceLocation location = new ResourceLocation(name);
-        if (!Registry.BLOCK.containsKey(location))
-        {
-            Registry.register(Registry.BLOCK, location, block);
-            try
-            {
-                if (itemclass != null)
-                {
-                    Constructor<? extends BlockItem> constructor = itemclass.getConstructor(Block.class, Item.Properties.class);
-                    BlockItem itemBlock = constructor.newInstance(block, new Item.Properties());
-                    Registry.register(Registry.ITEM, location, itemBlock);
-                }
-            } catch (NoSuchMethodException e)
-            {
-                e.printStackTrace();
-            } catch (InvocationTargetException e)
-            {
-                e.printStackTrace();
-            } catch (InstantiationException e)
-            {
-                e.printStackTrace();
-            } catch (IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-        }
-        else
+        if (Registry.BLOCK.containsKey(location))
         {
             throw new IllegalArgumentException("Block is already registered to " + name);
+        }
+        if (itemclass != null && Registry.ITEM.containsKey(location))
+        {
+            throw new IllegalArgumentException("Item is already registered to " + name);
+        }
+
+        BlockItem itemBlock = null;
+        if (itemclass != null)
+        {
+            try
+            {
+                Constructor<? extends BlockItem> constructor = itemclass.getConstructor(Block.class, Item.Properties.class);
+                itemBlock = constructor.newInstance(block, new Item.Properties());
+            }
+            catch (ReflectiveOperationException e)
+            {
+                throw new IllegalArgumentException("Could not construct block item " + itemclass.getName() + " for " + name, e);
+            }
+        }
+
+        Registry.register(Registry.BLOCK, location, block);
+        if (itemBlock != null)
+        {
+            Registry.register(Registry.ITEM, location, itemBlock);
         }
         return (B) Registry.BLOCK.getOrDefault(location);
     }

@@ -38,6 +38,8 @@ public class AbstractFakeWorld extends World
     public Logger logger;
     private final Map<Integer, Entity> entitiesById = new HashMap<>();
     private final RecipeManager recipeManager = new RecipeManager();
+    private final Scoreboard scoreboard = new Scoreboard();
+    private final NetworkTagManager tags = new NetworkTagManager();
     private final ITickList<Block> pendingBlockTicks = new EmptyTickList<>();
     private final ITickList<Fluid> pendingFluidTicks = new EmptyTickList<>();
 
@@ -70,7 +72,13 @@ public class AbstractFakeWorld extends World
     @Override
     public Entity getEntityByID(int entityId)
     {
-        return entitiesById.get(entityId);
+        Entity entity = entitiesById.get(entityId);
+        if (entity != null && !entity.isAlive())
+        {
+            entitiesById.remove(entityId);
+            return null;
+        }
+        return entity;
     }
 
     protected void debug(String msg)
@@ -92,13 +100,13 @@ public class AbstractFakeWorld extends World
     public void sendBlockBreakProgress(int breakerId, BlockPos pos, int progress) { }
 
     @Override
-    public Scoreboard getScoreboard() { return new Scoreboard(); }
+    public Scoreboard getScoreboard() { return scoreboard; }
 
     @Override
     public RecipeManager getRecipeManager() { return recipeManager; }
 
     @Override
-    public NetworkTagManager getTags() { return new NetworkTagManager(); }
+    public NetworkTagManager getTags() { return tags; }
 
     @Override
     public void playMovingSound(PlayerEntity player, Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) { }

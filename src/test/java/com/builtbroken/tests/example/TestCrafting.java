@@ -13,6 +13,7 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.item.crafting.ShapedRecipe;
 import net.minecraft.item.crafting.ShapelessRecipe;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import org.junit.jupiter.api.AfterAll;
@@ -90,6 +91,21 @@ public class TestCrafting
         ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
                 CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
 
+        Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.OAK_PLANKS, 4), result));
+    }
+
+    @Test
+    public void testLoadedItemTagsDoNotLeakAndRecipeRemainsCraftable() throws IOException, URISyntaxException
+    {
+        ResourceLocation tagId = new ResourceLocation("minecraftjunit", "test_only_tag");
+        Assertions.assertNull(ItemTags.getCollection().get(tagId));
+
+        RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("minecraftjunit", "tag_recipe"),
+                Paths.get(TestCrafting.class.getResource("/data/minecraftjunit/tag_recipe.json").toURI()));
+
+        Assertions.assertNull(ItemTags.getCollection().get(tagId));
+        ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
+                CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
         Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.OAK_PLANKS, 4), result));
     }
 

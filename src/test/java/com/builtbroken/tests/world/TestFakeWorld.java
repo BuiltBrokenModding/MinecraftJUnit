@@ -8,6 +8,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.item.crafting.RecipeManager;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.tags.NetworkTagManager;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.ChestTileEntity;
 import net.minecraft.util.Direction;
@@ -52,12 +54,33 @@ public class TestFakeWorld
     }
 
     @Test
+    public void testRemovedEntityIsNotFoundByRuntimeId()
+    {
+        Entity entity = new BatEntity(EntityType.BAT, world);
+        world.addEntity(entity);
+
+        entity.remove();
+
+        Assertions.assertNull(world.getEntityByID(entity.getEntityId()));
+    }
+
+    @Test
     public void testRecipeManagerIsPersistent()
     {
         RecipeManager recipeManager = world.getRecipeManager();
 
         Assertions.assertNotNull(recipeManager);
         Assertions.assertSame(recipeManager, world.getRecipeManager());
+    }
+
+    @Test
+    public void testScoreboardAndTagsArePersistent()
+    {
+        Scoreboard scoreboard = world.getScoreboard();
+        NetworkTagManager tags = world.getTags();
+
+        Assertions.assertSame(scoreboard, world.getScoreboard());
+        Assertions.assertSame(tags, world.getTags());
     }
 
     @Test

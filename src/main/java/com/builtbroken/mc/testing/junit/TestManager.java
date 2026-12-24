@@ -19,7 +19,7 @@ import java.util.function.Function;
 public class TestManager
 {
     private final Map<Integer, FakeWorldServer> worlds = new HashMap<>();
-    private final Map<GameProfile, TestPlayer> players = new HashMap<>();
+    private final Map<Integer, Map<GameProfile, TestPlayer>> players = new HashMap<>();
     private FakeDedicatedServer server;
 
     private final String name;
@@ -85,12 +85,13 @@ public class TestManager
 
     public TestPlayer getPlayer(int worldId, GameProfile profile)
     {
-        if (!players.containsKey(profile))
+        Map<GameProfile, TestPlayer> worldPlayers = players.computeIfAbsent(worldId, key -> new HashMap<>());
+        if (!worldPlayers.containsKey(profile))
         {
             final TestPlayer player = new TestPlayer(getServer(), getWorld(worldId), profile);
-            players.put(profile, playerWrapper != null ? playerWrapper.apply(player) : player);
+            worldPlayers.put(profile, playerWrapper != null ? playerWrapper.apply(player) : player);
         }
-        return players.get(profile);
+        return worldPlayers.get(profile);
     }
 
     /**
@@ -108,7 +109,7 @@ public class TestManager
      */
     public void cleanupBetweenTests()
     {
-        players.values().forEach(TestPlayer::reset);
+        players.values().forEach(worldPlayers -> worldPlayers.values().forEach(TestPlayer::reset));
         players.clear();
 
         worlds.values().forEach(world -> getServer().forgeGetWorldMap().remove(world.dimension.getType()));

@@ -9,6 +9,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
+import java.util.Deque;
 import java.util.LinkedList;
 import java.util.Queue;
 
@@ -22,7 +23,8 @@ public class DummyCommandSender implements ICommandSource
     public MinecraftServer server;
     public Vec3d position = Vec3d.ZERO;
 
-    public final Queue<ITextComponent> messages = new LinkedList();
+    private final Deque<ITextComponent> messageQueue = new LinkedList<>();
+    public final Queue<ITextComponent> messages = messageQueue;
 
     public DummyCommandSender()
     {
@@ -59,11 +61,12 @@ public class DummyCommandSender implements ICommandSource
     @Override
     public void sendMessage(ITextComponent component)
     {
-        messages.offer(component);
+        messageQueue.offer(component);
     }
 
     public String pollLastMessage() {
-        return messages.poll().getString();
+        ITextComponent message = messageQueue.pollLast();
+        return message == null ? null : message.getString();
     }
 
     public BlockPos getPosition()

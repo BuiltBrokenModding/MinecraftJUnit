@@ -45,7 +45,10 @@ public class FakeWorldServer extends ServerWorld
     public static FakeDedicatedServer createServer(String name)
     {
         FakeDedicatedServer server = new FakeDedicatedServer(new File(baseFolder, name));
-        server.init();
+        if (!server.init())
+        {
+            throw new IllegalStateException("Failed to initialize fake server " + name);
+        }
         return server;
     }
 
