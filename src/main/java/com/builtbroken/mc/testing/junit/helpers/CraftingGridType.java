@@ -1,8 +1,12 @@
 package com.builtbroken.mc.testing.junit.helpers;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 /**
  * The standard dimensions for the two vanilla crafting grids.
  */
+@Getter(AccessLevel.PACKAGE)
 public enum CraftingGridType
 {
     CRAFTING_TABLE(3, 3),
@@ -15,15 +19,5 @@ public enum CraftingGridType
     {
         this.defaultWidth = defaultWidth;
         this.defaultHeight = defaultHeight;
-    }
-
-    int getDefaultWidth()
-    {
-        return defaultWidth;
-    }
-
-    int getDefaultHeight()
-    {
-        return defaultHeight;
     }
 }

@@ -1,5 +1,7 @@
 package com.builtbroken.mc.testing.junit.testers;
 
+import lombok.NoArgsConstructor;
+
 import com.builtbroken.mc.testing.junit.TestManager;
 import net.minecraft.command.ICommandSource;
 import net.minecraft.server.MinecraftServer;
@@ -17,6 +19,7 @@ import java.util.Queue;
  *
  * Created by Dark(DarkGuardsman, Robert) on 1/2/20.
  */
+@NoArgsConstructor
 public class DummyCommandSender implements ICommandSource
 {
     public World world;
@@ -25,11 +28,6 @@ public class DummyCommandSender implements ICommandSource
 
     private final Deque<ITextComponent> messageQueue = new LinkedList<>();
     public final Queue<ITextComponent> messages = messageQueue;
-
-    public DummyCommandSender()
-    {
-
-    }
 
     public DummyCommandSender(TestManager testManager)
     {

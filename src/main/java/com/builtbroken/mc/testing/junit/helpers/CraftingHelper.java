@@ -1,5 +1,8 @@
 package com.builtbroken.mc.testing.junit.helpers;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
@@ -13,12 +16,9 @@ import java.util.Optional;
 /**
  * Utilities for checking crafting recipes in tests.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CraftingHelper
 {
-    private CraftingHelper()
-    {
-    }
-
     /**
      * Fills a standard crafting grid and asserts that its recipe produces the expected output.
      * Input stacks are placed in row-major slot order; use {@link ItemStack#EMPTY} for empty slots.

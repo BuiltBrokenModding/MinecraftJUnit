@@ -1,5 +1,9 @@
 package com.builtbroken.mc.testing.junit.helpers;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -45,12 +49,9 @@ import java.util.stream.Stream;
 /**
  * Loads recipe JSON files into a world's recipe manager for tests.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecipeLoadingHelper
 {
-    private RecipeLoadingHelper()
-    {
-    }
-
     /**
      * Loads vanilla recipes available on the runtime classpath.
      *
@@ -535,15 +536,10 @@ public final class RecipeLoadingHelper
         return path.toString().replace('\\', '/');
     }
 
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static class RecipeResource
     {
         private final ResourceLocation id;
         private final URL url;
-
-        private RecipeResource(ResourceLocation id, URL url)
-        {
-            this.id = id;
-            this.url = url;
-        }
     }
 }

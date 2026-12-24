@@ -1,5 +1,8 @@
 package com.builtbroken.mc.testing.junit.helpers;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipe;
@@ -12,12 +15,9 @@ import java.util.Optional;
 /**
  * Utilities for checking furnace recipes in tests.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FurnaceHelper
 {
-    private FurnaceHelper()
-    {
-    }
-
     /**
      * Asserts that smelting the input produces the expected output.
      *
