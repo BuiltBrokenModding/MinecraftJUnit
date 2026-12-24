@@ -1,5 +1,37 @@
 # MinecraftJUnit
-Lib designed to support JUnit testing in a minecraft forge workspacegit 
+Lib designed to support JUnit testing in a Minecraft Forge workspace.
+
+## Publishing and consuming
+
+The Maven coordinates are `com.builtbroken:minecraftjunit:1.5.0`. Publish to the local Maven cache for development with:
+
+```powershell
+.\gradlew.bat publishToMavenLocal
+```
+
+To publish to a hosted Maven repository, provide its deployment URL and, if required, credentials through environment variables, then run `publish`:
+
+```powershell
+$env:MAVEN_REPOSITORY_URL = 'https://your-maven-repository/repository/releases'
+$env:MAVEN_USERNAME = 'your-username'
+$env:MAVEN_PASSWORD = 'your-password'
+.\gradlew.bat publish
+```
+
+The URL and credentials can alternatively be supplied as Gradle properties `mavenUrl`, `mavenUsername`, and `mavenPassword`. Keep credentials out of the project files. The published main artifact is the Forge-reobfuscated JAR, with source and Javadoc JARs attached; deobfuscated and forgelib variants remain available as build artifacts but are not Maven publications.
+
+A ForgeGradle consumer can resolve a local publication as a test dependency like this (replace `mavenLocal()` with the hosted repository where the artifact is published):
+
+```groovy
+repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
+    mavenLocal()
+}
+
+dependencies {
+    testImplementation fg.deobf('com.builtbroken:minecraftjunit:1.5.0')
+}
+```
 
 ## Loading recipe JSON in tests
 

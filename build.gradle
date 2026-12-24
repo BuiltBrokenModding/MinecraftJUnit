@@ -13,11 +13,15 @@ plugins {
 }
 
 apply plugin: 'java'
+apply plugin: 'maven-publish'
 apply plugin: 'idea'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'jacoco'
 apply plugin: 'pmd'
+
+group = project.groupid
+archivesBaseName = project.archivebase
 
 pmd {
     toolVersion = '6.55.0'
@@ -162,4 +166,49 @@ artifacts {
     archives javadocJar
     archives deobfJar
     archives forgelibJar
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = project.group.toString()
+            artifactId = project.artifactid
+            version = project.version.toString()
+
+            from components.java
+            artifact sourcesJar
+            artifact javadocJar
+
+            pom {
+                name = 'MinecraftJUnit'
+                description = 'JUnit test utilities for Minecraft Forge workspaces.'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                        distribution = 'repo'
+                    }
+                }
+            }
+        }
+    }
+
+    repositories {
+        def repositoryUrl = project.findProperty('mavenUrl') ?: System.getenv('MAVEN_REPOSITORY_URL')
+        if (repositoryUrl) {
+            maven {
+                name = 'configured'
+                url = uri(repositoryUrl)
+
+                def repositoryUsername = project.findProperty('mavenUsername') ?: System.getenv('MAVEN_USERNAME')
+                def repositoryPassword = project.findProperty('mavenPassword') ?: System.getenv('MAVEN_PASSWORD')
+                if (repositoryUsername && repositoryPassword) {
+                    credentials {
+                        username = repositoryUsername
+                        password = repositoryPassword
+                    }
+                }
+            }
+        }
+    }
 }
