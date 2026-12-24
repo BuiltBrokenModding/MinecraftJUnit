@@ -17,6 +17,8 @@ RecipeLoadingHelper.loadRecipes(world, "examplemod", recipesDirectory);
 CraftingHelper.assertCrafts(player, world, expectedOutput, CraftingGridType.CRAFTING_TABLE, inputs);
 StonecuttingHelper.assertCuts(world, expectedStoneBricks, stoneInput);
 PotionHelper.assertBrews(expectedPotion, inputPotion, ingredient);
+AnvilHelper.assertRepairs(player, expectedOutput, damagedItem, repairMaterial);
+AnvilHelper.assertRenames(player, namedItem, inputItem, "My Item");
 ```
 
 Load the mod and register its recipe serializers before loading its recipes. The package form searches the selected class's class loader for `data/<namespace>/recipes` resources in folders and JARs.
