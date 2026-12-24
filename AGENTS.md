@@ -39,6 +39,12 @@ git config core.hooksPath .githooks
 
 The hook requires staged Java files to have no additional unstaged edits, so it checks the exact content that will be committed. If it reports a formatting violation, run `.\gradlew.bat spotlessApply -PspotlessFiles=path/to/File.java` and stage the formatted file again. The selective target uses Spotless 4.5.1's deprecated `spotlessFiles` property, so revisit the targeting mechanism if the plugin is upgraded. On platforms that require executable hook scripts, run `chmod +x .githooks/pre-commit` from Git Bash.
 
+## PMD Static Analysis
+
+Run the configured PMD checks with `.\gradlew.bat pmdMain pmdTest` or as part of `.\gradlew.bat check`. Address findings from the configured `errorprone` and `bestpractices` rulesets and the custom Lombok rules in `config/pmd/lombok-rules.xml` when changing Java code. Review each finding in context rather than applying a mechanical fix: framework overrides may require otherwise-unused parameters, test fixtures may intentionally repeat values, and resource, reflection, or exception handling must preserve the code's intended lifecycle and behavior. If a finding is intentional, use only a narrowly scoped, justified suppression.
+
+Prefer Lombok constructor annotations over manually written empty no-argument constructors. For static utility classes, use `@NoArgsConstructor(access = AccessLevel.PRIVATE)`; do not add an explicit empty private constructor. Avoid introducing PMD violations; when touching code with an existing finding, fix it or document a narrowly scoped justification. Run the relevant PMD task(s) during validation.
+
 ## Development Workflow: Test-Driven Development (TDD)
 
 For code changes (bug fixes and new features):
