@@ -15,6 +15,7 @@ import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import net.minecraft.world.storage.WorldInfo;
 
 import java.io.File;
+import java.util.function.Function;
 import java.util.function.BiConsumer;
 
 /**
@@ -29,7 +30,27 @@ public class FakeWorldServer extends ServerWorld
 
     public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID, WorldSettings settings)
     {
-        super(server, Runnable::run, handler, info, getDimensionType(dimID), new Profiler(0L, () -> 0), new IChunkStatusListener()
+        super(server, Runnable::run, handler, info, getDimensionType(dimID), new Profiler(0L, () -> 0), createStatusListener());
+    }
+
+    public static FakeDedicatedServer createServer(String name)
+    {
+        return createServer(name, FakeDedicatedServer::new);
+    }
+
+    static FakeDedicatedServer createServer(String name, Function<File, FakeDedicatedServer> serverFactory)
+    {
+        FakeDedicatedServer server = serverFactory.apply(new File(baseFolder, name));
+        if (!server.init())
+        {
+            throw new IllegalStateException("Failed to initialize fake server " + name);
+        }
+        return server;
+    }
+
+    static IChunkStatusListener createStatusListener()
+    {
+        return new IChunkStatusListener()
         {
             @Override
             public void start(net.minecraft.util.math.ChunkPos chunkPos) { }
@@ -39,17 +60,7 @@ public class FakeWorldServer extends ServerWorld
 
             @Override
             public void stop() { }
-        });
-    }
-
-    public static FakeDedicatedServer createServer(String name)
-    {
-        FakeDedicatedServer server = new FakeDedicatedServer(new File(baseFolder, name));
-        if (!server.init())
-        {
-            throw new IllegalStateException("Failed to initialize fake server " + name);
-        }
-        return server;
+        };
     }
 
     public static FakeWorldServer newWorld()

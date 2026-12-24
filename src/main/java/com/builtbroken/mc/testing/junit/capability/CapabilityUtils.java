@@ -11,8 +11,13 @@ import java.util.function.Supplier;
 public class CapabilityUtils {
     @SuppressWarnings("unchecked")
     public static <T> Capability<T> getCapabilityForClass(Class<T> capClass) {
+        return getCapabilityForClass(capClass, "providers");
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T> Capability<T> getCapabilityForClass(Class<T> capClass, String providerFieldName) {
         try {
-            Field capabilityMap = CapabilityManager.class.getDeclaredField("providers");
+            Field capabilityMap = CapabilityManager.class.getDeclaredField(providerFieldName);
             capabilityMap.setAccessible(true);
             Object instanceMap = capabilityMap.get(CapabilityManager.INSTANCE);
             if (instanceMap instanceof Map) {

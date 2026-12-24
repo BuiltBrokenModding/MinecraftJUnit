@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class TestFakeDedicatedServerFailure
@@ -16,12 +17,35 @@ public class TestFakeDedicatedServerFailure
     {
         Bootstrap.register();
         Consumer<String> previousHandler = FakeDedicatedServer.exceptionHandler;
-        FakeDedicatedServer.exceptionHandler = message -> { };
+        AtomicReference<String> reportedError = new AtomicReference<>();
+        FakeDedicatedServer.exceptionHandler = reportedError::set;
         try
         {
             FakeDedicatedServer server = new FailingFakeDedicatedServer();
 
             Assertions.assertFalse(server.init());
+            Assertions.assertEquals("Failed to setup dedicated server due to error: Expected initialization failure",
+                    reportedError.get());
+        }
+        finally
+        {
+            FakeDedicatedServer.exceptionHandler = previousHandler;
+        }
+    }
+
+    @Test
+    public void testInitializationFailurePropagatesErrorHandlerException()
+    {
+        Bootstrap.register();
+        Consumer<String> previousHandler = FakeDedicatedServer.exceptionHandler;
+        FakeDedicatedServer.exceptionHandler = message -> { throw new IllegalStateException(message); };
+        try
+        {
+            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class,
+                    () -> new FailingFakeDedicatedServer().init());
+
+            Assertions.assertEquals("Failed to setup dedicated server due to error: Expected initialization failure",
+                    exception.getMessage());
         }
         finally
         {
@@ -49,7 +73,9 @@ public class TestFakeDedicatedServerFailure
 
         try
         {
-            new FakeDedicatedServer(new File("out/test/thread-isolation"));
+            FakeDedicatedServer server = new FakeDedicatedServer(new File("out/test/thread-isolation"));
+            server.dispose();
+            server.dispose();
 
             Assertions.assertTrue(unrelatedThread.isAlive());
         }

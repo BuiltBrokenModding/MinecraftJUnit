@@ -12,6 +12,7 @@ apply plugin: 'java'
 apply plugin: 'idea'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
+apply plugin: 'jacoco'
 
 def javaVersion = JavaVersion.VERSION_1_8
 def ideaJdkName = javaVersion.toString()
@@ -70,6 +71,13 @@ test {
     failFast = false
     workingDir = './run_tests'
     mkdir './run_tests'
+}
+
+jacocoTestReport {
+    reports {
+        xml.enabled = true
+        html.enabled = true
+    }
 }
 
 jar {

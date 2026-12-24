@@ -10,6 +10,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.item.crafting.ShapedRecipe;
 import net.minecraft.item.crafting.ShapelessRecipe;
@@ -220,6 +221,57 @@ public class TestCrafting
                 new ItemStack(Items.COAL), new ItemStack(Items.STICK)));
     }
 
+    @Test
+    public void testCraftingHelperRejectsInvalidArgumentsAndGridSizes()
+    {
+        ItemStack output = new ItemStack(Items.STICK);
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, null, new ItemStack(Items.STICK)));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(null, world, output, CraftingGridType.PLAYER_INVENTORY, 1, 1));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, null, output, CraftingGridType.PLAYER_INVENTORY, 1, 1));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, world, null, CraftingGridType.PLAYER_INVENTORY, 1, 1));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, null, 1, 1));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY,
+                        1, 1, (ItemStack[]) null));
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY, 0, 1));
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY, 1, 0));
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY,
+                        Integer.MAX_VALUE, 2));
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY,
+                        1, 1, new ItemStack(Items.STICK), new ItemStack(Items.STICK)));
+        Assertions.assertThrows(NullPointerException.class,
+                () -> CraftingHelper.assertCrafts(player, world, output, CraftingGridType.PLAYER_INVENTORY,
+                        1, 1, (ItemStack) null));
+    }
+
+    @Test
+    public void testCraftingHelperFailsWhenNoRecipeMatches()
+    {
+        Assertions.assertThrows(AssertionError.class,
+                () -> CraftingHelper.assertCrafts(player, world, new ItemStack(Items.STICK),
+                        CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.DIAMOND)));
+    }
+
+    @Test
+    public void testCraftingHelperRejectsNullRecipeResult()
+    {
+        NonNullList<Ingredient> ingredients = NonNullList.withSize(1, Ingredient.fromItems(Items.DIAMOND));
+        registerRecipes(new NullResultShapedRecipe(new ResourceLocation("minecraftjunit", "null_result"), ingredients));
+
+        Assertions.assertThrows(AssertionError.class,
+                () -> CraftingHelper.assertCrafts(player, world, new ItemStack(Items.STICK),
+                        CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.DIAMOND)));
+    }
+
     private void addRecipe(String id, ItemStack output, Item... ingredients)
     {
         NonNullList<Ingredient> recipeIngredients = NonNullList.withSize(ingredients.length, Ingredient.EMPTY);
@@ -257,5 +309,19 @@ public class TestCrafting
     private void registerRecipes(IRecipe<?>... recipes)
     {
         world.getRecipeManager().func_223389_a(Arrays.<IRecipe<?>>asList(recipes));
+    }
+
+    private static class NullResultShapedRecipe extends ShapedRecipe
+    {
+        private NullResultShapedRecipe(ResourceLocation id, NonNullList<Ingredient> ingredients)
+        {
+            super(id, "", 1, 1, ingredients, ItemStack.EMPTY);
+        }
+
+        @Override
+        public ItemStack getCraftingResult(CraftingInventory inventory)
+        {
+            return null;
+        }
     }
 }

@@ -41,7 +41,8 @@ import java.util.function.Consumer;
 
 public class FakeDedicatedServer extends DedicatedServer
 {
-    public static Consumer<String> exceptionHandler = message -> { throw new RuntimeException(message); };
+    static final Consumer<String> DEFAULT_EXCEPTION_HANDLER = message -> { throw new RuntimeException(message); };
+    public static Consumer<String> exceptionHandler = DEFAULT_EXCEPTION_HANDLER;
 
     private static final Logger logger = LogManager.getLogger();
 
@@ -72,7 +73,7 @@ public class FakeDedicatedServer extends DedicatedServer
         try
         {
             AdvancementLoadFix.buildSortedTrees(Collections.<Advancement>emptySet());
-            final FakeProperties settings = new FakeProperties();
+            final FakeProperties settings = createProperties();
 
             //Override player list
             this.setPlayerList(new FakeDedicatedPlayerList(this));
@@ -184,11 +185,6 @@ public class FakeDedicatedServer extends DedicatedServer
                 }
 
                 WorldType worldtype = WorldType.DEFAULT;
-
-                if (worldtype == null)
-                {
-                    worldtype = WorldType.DEFAULT;
-                }
 
                 this.isCommandBlockEnabled();
                 this.getOpPermissionLevel();
@@ -348,7 +344,12 @@ public class FakeDedicatedServer extends DedicatedServer
     {
     }
 
-    private static IChunkStatusListenerFactory createListenerFactory()
+    protected FakeProperties createProperties()
+    {
+        return new FakeProperties();
+    }
+
+    static IChunkStatusListenerFactory createListenerFactory()
     {
         return distance -> new IChunkStatusListener()
         {
@@ -363,7 +364,7 @@ public class FakeDedicatedServer extends DedicatedServer
         };
     }
 
-    private static class FakeProperties
+    protected static class FakeProperties
     {
         private final Map<String, Object> properties = new HashMap<>();
 

@@ -342,7 +342,7 @@ public final class RecipeLoadingHelper
         for (RecipeResource resource : resources)
         {
             IRecipe<?> recipe;
-            try (InputStream input = resource.url.openStream())
+            try (InputStream input = openStream(resource.url))
             {
                 recipe = readRecipe(resource.id, input);
             }
@@ -375,7 +375,7 @@ public final class RecipeLoadingHelper
         Set<ResourceLocation> referencedTags = new HashSet<>();
         for (RecipeResource recipeResource : recipeResources)
         {
-            try (InputStream input = recipeResource.url.openStream();
+            try (InputStream input = openStream(recipeResource.url);
                  InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8))
             {
                 collectItemTagReferences(new JsonParser().parse(reader), referencedTags);
@@ -450,7 +450,7 @@ public final class RecipeLoadingHelper
         {
             URL resource = resources.nextElement();
             JsonObject tagJson;
-            try (InputStream input = resource.openStream();
+            try (InputStream input = openStream(resource);
                  InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8))
             {
                 tagJson = new JsonParser().parse(reader).getAsJsonObject();
@@ -506,6 +506,13 @@ public final class RecipeLoadingHelper
         {
             throw new IOException("Could not parse recipe " + recipeId, e);
         }
+    }
+
+    private static InputStream openStream(URL url) throws IOException
+    {
+        URLConnection connection = url.openConnection();
+        connection.setUseCaches(false);
+        return connection.getInputStream();
     }
 
     private static boolean isRecipeFile(Path path)
