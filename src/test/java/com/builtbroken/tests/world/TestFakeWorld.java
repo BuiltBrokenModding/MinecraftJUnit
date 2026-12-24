@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.BatEntity;
+import net.minecraft.item.crafting.RecipeManager;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.ChestTileEntity;
 import net.minecraft.util.Direction;
@@ -48,6 +49,15 @@ public class TestFakeWorld
 
         Assertions.assertSame(entity, world.getEntityByID(entity.getEntityId()));
         Assertions.assertNull(world.getEntityByID(-1));
+    }
+
+    @Test
+    public void testRecipeManagerIsPersistent()
+    {
+        RecipeManager recipeManager = world.getRecipeManager();
+
+        Assertions.assertNotNull(recipeManager);
+        Assertions.assertSame(recipeManager, world.getRecipeManager());
     }
 
     @Test

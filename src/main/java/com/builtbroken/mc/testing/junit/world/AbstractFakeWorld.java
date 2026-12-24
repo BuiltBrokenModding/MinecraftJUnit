@@ -37,6 +37,7 @@ public class AbstractFakeWorld extends World
     public boolean debugInfo = true;
     public Logger logger;
     private final Map<Integer, Entity> entitiesById = new HashMap<>();
+    private final RecipeManager recipeManager = new RecipeManager();
     private final ITickList<Block> pendingBlockTicks = new EmptyTickList<>();
     private final ITickList<Fluid> pendingFluidTicks = new EmptyTickList<>();
 
@@ -94,7 +95,7 @@ public class AbstractFakeWorld extends World
     public Scoreboard getScoreboard() { return new Scoreboard(); }
 
     @Override
-    public RecipeManager getRecipeManager() { return new RecipeManager(); }
+    public RecipeManager getRecipeManager() { return recipeManager; }
 
     @Override
     public NetworkTagManager getTags() { return new NetworkTagManager(); }
