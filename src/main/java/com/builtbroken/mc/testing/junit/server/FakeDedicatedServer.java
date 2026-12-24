@@ -6,6 +6,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import net.minecraft.command.ICommandSource;
 import net.minecraft.crash.CrashReport;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.Items;
 import net.minecraft.profiler.Snooper;
@@ -24,6 +25,7 @@ import net.minecraft.world.chunk.listener.IChunkStatusListener;
 import net.minecraft.world.chunk.listener.IChunkStatusListenerFactory;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.WorldType;
+import net.minecraftforge.common.AdvancementLoadFix;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -35,6 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Collections;
 import java.util.function.Consumer;
 
 public class FakeDedicatedServer extends DedicatedServer
@@ -82,6 +85,7 @@ public class FakeDedicatedServer extends DedicatedServer
     {
         try
         {
+            AdvancementLoadFix.buildSortedTrees(Collections.<Advancement>emptySet());
             final FakeProperties settings = new FakeProperties();
 
             //Override player list

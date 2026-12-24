@@ -111,6 +111,8 @@ public class TestManager
         players.values().forEach(TestPlayer::reset);
         players.clear();
 
+        worlds.values().forEach(world -> getServer().forgeGetWorldMap().remove(world.dimension.getType()));
+        getServer().markWorldsDirty();
         worlds.clear();
     }
 

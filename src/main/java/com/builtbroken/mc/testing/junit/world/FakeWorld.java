@@ -22,7 +22,7 @@ public class FakeWorld extends AbstractFakeWorld
         WorldSettings settings = new WorldSettings(0, GameType.SURVIVAL, false, false, WorldType.FLAT);
         WorldInfo worldInfo = new WorldInfo(settings, name);
         FakeWorldSaveHandler handler = new FakeWorldSaveHandler(worldInfo);
-        return new FakeWorld(handler, settings, new FakeWorldProvider(), true);
+        return new FakeWorld(handler, settings, new FakeWorldProvider(), false);
     }
 
 

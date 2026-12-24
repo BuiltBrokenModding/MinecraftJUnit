@@ -29,7 +29,7 @@ public class FakeWorldServer extends ServerWorld
 
     public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID, WorldSettings settings)
     {
-        super(server, server, handler, info, DimensionType.OVERWORLD, new Profiler(0L, () -> 0), new IChunkStatusListener()
+        super(server, Runnable::run, handler, info, getDimensionType(dimID), new Profiler(0L, () -> 0), new IChunkStatusListener()
         {
             @Override
             public void start(net.minecraft.util.math.ChunkPos chunkPos) { }
@@ -67,9 +67,21 @@ public class FakeWorldServer extends ServerWorld
 
         //Create world
         FakeWorldServer world = new FakeWorldServer(worldInfo, server, new File(baseFolder, name), handler, dim, settings);
+        server.forgeGetWorldMap().put(world.dimension.getType(), world);
+        server.markWorldsDirty();
 
         //Return
         return world;
+    }
+
+    private static DimensionType getDimensionType(int id)
+    {
+        DimensionType dimensionType = DimensionType.getById(id);
+        if (dimensionType == null)
+        {
+            throw new IllegalArgumentException("No dimension type registered for id " + id);
+        }
+        return dimensionType;
     }
 
     @Override

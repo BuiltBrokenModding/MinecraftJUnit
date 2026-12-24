@@ -125,18 +125,21 @@ public class TestFurnace
     @MethodSource("provideWorldAndPlayer")
     public void testPlacement(FakeWorldServer world, TestPlayer player)
     {
+        BlockPos placementBase = new BlockPos(0, 4, 0);
+
         //Place something to click
-        world.setBlockState(BlockPos.ZERO, Blocks.DIRT.getDefaultState());
+        world.setBlockState(placementBase, Blocks.DIRT.getDefaultState());
+        world.setBlockState(placementBase.up(), Blocks.AIR.getDefaultState(), 3);
 
         //Setup player
-        player.setPosition(0, 1, 2);
+        player.setPosition(0, 5, 2);
         player.setGameType(GameType.SURVIVAL);
         player.setHeldItem(Hand.MAIN_HAND, new ItemStack(Blocks.FURNACE));
 
         //Place block through player
         ActionResultType actionResult = player.interactionManager.func_219441_a(player, world,
                 player.getHeldItem(Hand.MAIN_HAND), Hand.MAIN_HAND,
-                new BlockRayTraceResult(new Vec3d(0.5, 1, 0.5), Direction.UP, BlockPos.ZERO, false));
+                new BlockRayTraceResult(new Vec3d(0.5, 5, 0.5), Direction.UP, placementBase, false));
 
         //Validate success state, keep in mind there are more than 1 reason success happened
         Assertions.assertEquals(ActionResultType.SUCCESS, actionResult);
@@ -145,7 +148,7 @@ public class TestFurnace
         Assertions.assertTrue(player.getHeldItem(Hand.MAIN_HAND).isEmpty());
 
         //Check block
-        final BlockState state = world.getBlockState(BlockPos.ZERO.up()); //Block should be 1 above dirt
+        final BlockState state = world.getBlockState(placementBase.up()); //Block should be 1 above dirt
         final Block block = state.getBlock();
         Assertions.assertEquals(block, Blocks.FURNACE, "Should be a furnace.");
     }

@@ -5,6 +5,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.SheepEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.AfterEach;
@@ -26,30 +28,32 @@ public class TestSpawning
     @Test
     void spawnBat() {
         final World world = testManager.getWorld();
+        world.setBlockState(BlockPos.ZERO, Blocks.DIRT.getDefaultState(), 3);
 
         //Create bat
         final BatEntity bat = new BatEntity(EntityType.BAT, world);
-        bat.setPosition(100, 10, 100);
+        bat.setPosition(1, 10, 1);
 
         //Spawn bat, returns true if spawned
         Assertions.assertTrue(world.addEntity(bat));
 
         //Check that bat was added to the world
-        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(99, 9, 99, 101, 12, 101)).contains(bat));
+        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(0, 9, 0, 2, 12, 2)).contains(bat));
     }
 
     @Test
     void spawnSheep() {
         final World world = testManager.getWorld();
+        world.setBlockState(BlockPos.ZERO, Blocks.DIRT.getDefaultState(), 3);
 
         //Create bat
         final SheepEntity sheep = new SheepEntity(EntityType.SHEEP, world);
-        sheep.setPosition(100, 10, 100);
+        sheep.setPosition(1, 10, 1);
 
         //Spawn bat, returns true if spawned
         Assertions.assertTrue(world.addEntity(sheep));
 
         //Check that bat was added to the world
-        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(99, 9, 99, 101, 12, 101)).contains(sheep));
+        Assertions.assertTrue(world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(0, 9, 0, 2, 12, 2)).contains(sheep));
     }
 }
