@@ -17,6 +17,14 @@ apply plugin: 'idea'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'jacoco'
+apply plugin: 'pmd'
+
+pmd {
+    toolVersion = '6.55.0'
+    consoleOutput = true
+    ignoreFailures = false
+    ruleSets = ['category/java/errorprone.xml', 'category/java/bestpractices.xml']
+}
 
 spotless {
     lineEndings 'UNIX'
