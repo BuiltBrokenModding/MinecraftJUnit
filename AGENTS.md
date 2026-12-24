@@ -29,6 +29,16 @@ Verify the wrapper is using Java 8 with `.\gradlew.bat --version`; the `JVM` lin
 
 Gradle's test task uses JUnit Platform and runs with `run_tests` as its working directory; this is configured in `build.gradle`. ForgeGradle client and server runs are also configured there for manual runtime verification when needed.
 
+## Java Formatting and Commit Hook
+
+Run Spotless before committing Java changes. Use `.\gradlew.bat spotlessApply` to format Java sources and `.\gradlew.bat spotlessCheck` to check the full source tree. The repository's pre-commit hook checks only staged Java files; enable it once per clone with:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+The hook requires staged Java files to have no additional unstaged edits, so it checks the exact content that will be committed. If it reports a formatting violation, run `.\gradlew.bat spotlessApply -PspotlessFiles=path/to/File.java` and stage the formatted file again. The selective target uses Spotless 4.5.1's deprecated `spotlessFiles` property, so revisit the targeting mechanism if the plugin is upgraded. On platforms that require executable hook scripts, run `chmod +x .githooks/pre-commit` from Git Bash.
+
 ## Development Workflow: Test-Driven Development (TDD)
 
 For code changes (bug fixes and new features):

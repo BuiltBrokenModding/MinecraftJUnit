@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+staged_java=$(git diff --cached --name-only --diff-filter=ACMR -- '*.java')
+
+if [ -z "$staged_java" ]; then
+	printf 'No staged Java files; skipping Spotless.\n'
+	exit 0
+fi
+
+printf '%s\n' "$staged_java" | while IFS= read -r file; do
+	if ! git diff --quiet -- "$file"; then
+		printf 'Cannot check staged Java file with unstaged edits: %s\n' "$file" >&2
+		printf 'Stage all changes to that file and retry the commit.\n' >&2
+		exit 1
+	fi
+done
+
+spotless_files=$(printf '%s\n' "$staged_java" | awk 'BEGIN { first = 1 } { if (!first) printf ","; printf "%s", $0; first = 0 }')
+
+echo 'Checking staged Java files with Spotless...'
+sh ./gradlew spotlessJavaCheck "-PspotlessFiles=$spotless_files"
