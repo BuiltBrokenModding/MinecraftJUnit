@@ -1,0 +1,46 @@
+# AGENTS.md
+
+This file provides guidance for AI coding agents working in this repository.
+
+## Project Info
+
+* **Project**: MinecraftJUnit, a Java library of test utilities for writing JUnit tests in Minecraft Forge workspaces (see `README.md`).
+* **Build system**: Gradle with ForgeGradle; use the repository's `gradlew` or `gradlew.bat` wrapper.
+* **Minecraft/Forge dependencies and Java compatibility**: declared in `build.gradle`; consult it rather than duplicating version values in documentation.
+* **Project name**: declared in `settings.gradle`.
+* **Version and artifact metadata**: see `gradle.properties` and the Gradle configuration in `build.gradle`.
+* **Source layout**: library code is in `src/main/java`; tests are in `src/test/java`.
+
+## Common Commands
+
+Run these from the repository root in PowerShell:
+
+* Build: `.\gradlew.bat build`
+* Run tests: `.\gradlew.bat test`
+
+Gradle's test task uses JUnit Platform and runs with `run_tests` as its working directory; this is configured in `build.gradle`. ForgeGradle client and server runs are also configured there for manual runtime verification when needed.
+
+## Development Workflow: Test-Driven Development (TDD)
+
+For code changes (bug fixes and new features):
+
+1. Write or update a failing test that reproduces the bug or specifies the new behavior.
+2. Run the test and confirm it fails for the expected reason.
+3. Implement the minimal change required to make the test pass.
+4. Run the relevant tests again and confirm they pass.
+5. Refactor if needed, keeping tests green.
+
+Skip tests only when they are genuinely impractical (for example, pure documentation changes), and record the reason in the work log.
+
+## User-Specific / Local Instructions
+
+Check `.scratch/USER_NOTES.md` at the start of a session if it exists. It may contain local instructions that should not be committed; do not put credentials or secrets there.
+
+## Work Logging: `.scratch/ai-work-log`
+
+`.scratch/` is a local-only working directory. Keep its contents out of project commits. It may hold local notes and other ad-hoc outputs; `.scratch/ai-work-log/` is reserved for the agent work history.
+
+* Create a separate Markdown file for each discrete task in `.scratch/ai-work-log/`.
+* Name files `YYYY-MM-DD-HHMM_short-title.md`, using a 24-hour local time with no seconds and a short lowercase, underscore- or hyphen-separated title of 60 characters or fewer.
+* Work log files are **append-only**: add new information below existing entries; never rewrite or delete prior entries.
+* Record the task, investigation notes, decisions, commands, test results, and final outcome so future sessions can pick up the context.
