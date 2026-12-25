@@ -188,12 +188,25 @@ publishing {
             pom {
                 name = 'BuiltBroken MC Mod TestKit'
                 description = 'Built Broken\'s testing utilities and helpers for Minecraft mod workspaces.\n\nNOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.'
+                url = 'https://github.com/BuiltBrokenModding/TestingKit'
                 licenses {
                     license {
                         name = 'MIT License'
                         url = 'https://opensource.org/licenses/MIT'
                         distribution = 'repo'
                     }
+                }
+                developers {
+                    developer {
+                        id = 'BuiltBrokenModding'
+                        name = 'Built Broken Modding'
+                        url = 'https://github.com/BuiltBrokenModding'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:git://github.com/BuiltBrokenModding/TestingKit.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/BuiltBrokenModding/TestingKit.git'
+                    url = 'https://github.com/BuiltBrokenModding/TestingKit'
                 }
             }
         }
