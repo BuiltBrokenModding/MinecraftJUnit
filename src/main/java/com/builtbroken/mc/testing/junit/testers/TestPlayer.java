@@ -7,6 +7,8 @@ import java.util.Queue;
 import java.util.UUID;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.PlayerInteractionManager;
@@ -74,6 +76,15 @@ public class TestPlayer extends ServerPlayerEntity
 	{
 		ITextComponent message = messageQueue.pollLast();
 		return message == null ? null : message.getString();
+	}
+
+	/**
+	 * Uses the item held in the requested hand through its normal right-click
+	 * behavior.
+	 */
+	public ActionResult<ItemStack> useItem(Hand hand)
+	{
+		return getHeldItem(hand).getItem().onItemRightClick(getEntityWorld(), this, hand);
 	}
 
 	@Override
