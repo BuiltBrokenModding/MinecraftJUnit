@@ -5,6 +5,7 @@ import com.builtbroken.mc.testing.junit.helpers.WorldTestHelper;
 import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.util.List;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TNTBlock;
 import net.minecraft.entity.EntityType;
@@ -103,6 +104,87 @@ class TestTntWorld
 		Assertions.assertEquals(4.0F, startingHealth - targetSheep.getHealth());
 	}
 
+	@Test
+	void explosionDestroysDirtAndStoneButNotObsidianEnclosures()
+	{
+		BlockPos dirtCenter = new BlockPos(0, 64, 0);
+		BlockPos stoneCenter = new BlockPos(10, 64, 0);
+		BlockPos obsidianCenter = new BlockPos(20, 64, 0);
+		encase(dirtCenter, Blocks.DIRT.getDefaultState());
+		encase(stoneCenter, Blocks.STONE.getDefaultState());
+		encase(obsidianCenter, Blocks.OBSIDIAN.getDefaultState());
+
+		explodeAt(dirtCenter, 4.0F, false, Explosion.Mode.BREAK);
+		explodeAt(stoneCenter, 4.0F, false, Explosion.Mode.BREAK);
+		explodeAt(obsidianCenter, 4.0F, false, Explosion.Mode.BREAK);
+
+		assertBlockStates(new BlockPos[]
+		{dirtCenter.add(0, 0, -1), stoneCenter.add(0, 0, -1), obsidianCenter.add(0, 0, -1)},
+				Blocks.AIR.getDefaultState(), Blocks.AIR.getDefaultState(), Blocks.OBSIDIAN.getDefaultState());
+	}
+
+	@Test
+	void explosionSizeAndModeControlBlockDamage()
+	{
+		BlockPos smallExplosion = new BlockPos(0, 64, 0);
+		BlockPos smallTarget = smallExplosion.add(2, 0, 0);
+		BlockPos noBlockDamageExplosion = new BlockPos(10, 64, 0);
+		BlockPos modeTarget = noBlockDamageExplosion.add(1, 0, 0);
+		BlockPos largeExplosion = new BlockPos(20, 64, 0);
+		BlockPos largeTarget = largeExplosion.add(2, 0, 0);
+		world.setBlockState(smallTarget, Blocks.STONE.getDefaultState(), 3);
+		world.setBlockState(modeTarget, Blocks.STONE.getDefaultState(), 3);
+		world.setBlockState(largeTarget, Blocks.STONE.getDefaultState(), 3);
+
+		explodeAt(smallExplosion, 1.0F, false, Explosion.Mode.BREAK);
+		explodeAt(noBlockDamageExplosion, 4.0F, false, Explosion.Mode.NONE);
+		explodeAt(largeExplosion, 4.0F, false, Explosion.Mode.BREAK);
+
+		assertBlockStates(new BlockPos[]
+		{smallTarget, modeTarget, largeTarget}, Blocks.STONE.getDefaultState(), Blocks.STONE.getDefaultState(),
+				Blocks.AIR.getDefaultState());
+	}
+
+	@Test
+	void submergedExplosionLeavesStoneAndWaterInPlace()
+	{
+		BlockPos center = new BlockPos(0, 64, 0);
+		for (int x = -2; x <= 2; x++)
+		{
+			for (int y = -2; y <= 2; y++)
+			{
+				for (int z = -2; z <= 2; z++)
+				{
+					world.setBlockState(center.add(x, y, z), Blocks.WATER.getDefaultState(), 3);
+				}
+			}
+		}
+		BlockPos stonePos = center.add(2, 0, 0);
+		world.setBlockState(stonePos, Blocks.STONE.getDefaultState(), 3);
+
+		explodeAt(center, 4.0F, false, Explosion.Mode.BREAK);
+
+		assertBlockStates(new BlockPos[]
+		{center, stonePos}, Blocks.WATER.getDefaultState(), Blocks.STONE.getDefaultState());
+	}
+
+	@Test
+	void submergedExplosionStillDamagesLivingEntities()
+	{
+		BlockPos center = new BlockPos(0, 64, 0);
+		world.setBlockState(center, Blocks.WATER.getDefaultState(), 3);
+		world.setBlockState(center.add(1, 0, 0), Blocks.WATER.getDefaultState(), 3);
+		world.setBlockState(center.add(2, 0, 0), Blocks.WATER.getDefaultState(), 3);
+		targetSheep = new SheepEntity(EntityType.SHEEP, world);
+		targetSheep.setPosition(center.getX() + 2.5D, center.getY(), center.getZ() + 0.5D);
+		Assertions.assertTrue(world.addEntity(targetSheep));
+		float startingHealth = targetSheep.getHealth();
+
+		explodeAt(center, 4.0F, false, Explosion.Mode.BREAK);
+
+		Assertions.assertTrue(targetSheep.getHealth() < startingHealth);
+	}
+
 	// This end-to-end case checks fuse timing, world mutation, and event dispatch
 	// at separate checkpoints.
 	@SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
@@ -178,6 +260,39 @@ class TestTntWorld
 			{
 				world.setBlockState(new BlockPos(x, TNT_POS.getY() - 1, z), Blocks.OBSIDIAN.getDefaultState(), 3);
 			}
+		}
+	}
+
+	private void encase(BlockPos center, BlockState shellState)
+	{
+		for (int x = -1; x <= 1; x++)
+		{
+			for (int y = -1; y <= 1; y++)
+			{
+				for (int z = -1; z <= 1; z++)
+				{
+					if (x != 0 || y != 0 || z != 0)
+					{
+						world.setBlockState(center.add(x, y, z), shellState, 3);
+					}
+				}
+			}
+		}
+	}
+
+	private void explodeAt(BlockPos center, float size, boolean causesFire, Explosion.Mode mode)
+	{
+		world.rand.setSeed(0L);
+		world.createExplosion(null, center.getX() + 0.5D, center.getY() + 0.5D, center.getZ() + 0.5D, size, causesFire,
+				mode);
+	}
+
+	private void assertBlockStates(BlockPos[] positions, BlockState... expectedStates)
+	{
+		Assertions.assertEquals(positions.length, expectedStates.length);
+		for (int index = 0; index < positions.length; index++)
+		{
+			Assertions.assertEquals(expectedStates[index], world.getBlockState(positions[index]));
 		}
 	}
 }
