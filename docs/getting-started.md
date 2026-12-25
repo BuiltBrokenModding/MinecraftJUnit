@@ -29,6 +29,20 @@ Publish to the local Maven cache during development:
 .\gradlew.bat publishToMavenLocal
 ```
 
+To publish a local development snapshot instead, add the `snapshot` project property:
+
+```powershell
+.\gradlew.bat publishToMavenLocal -Psnapshot=true
+```
+
+Each invocation creates a distinct, sortable UTC-timestamped SemVer prerelease version, such as `1.6.0-SNAPSHOT.20261225T084712123`. Copy the exact version printed as `Snapshot version` into the consuming project's dependency so it imports that specific local build:
+
+```groovy
+testImplementation fg.deobf('com.builtbroken.modding.mc:testkit-forge:1.6.0-SNAPSHOT.20261225T084712123')
+```
+
+Normal builds continue to use the release version from `gradle.properties`; pass `-Psnapshot=false` to explicitly disable snapshot mode.
+
 ## Publish to a hosted Maven repository
 
 ```powershell

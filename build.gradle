@@ -23,6 +23,12 @@ apply plugin: 'pmd'
 def minecraftVersion = project.minecraftVersion
 
 group = project.groupid
+def snapshotProperty = project.findProperty('snapshot')
+if (snapshotProperty != null && snapshotProperty.toString().equalsIgnoreCase('true')) {
+    def snapshotTimestamp = new Date().format("yyyyMMdd'T'HHmmssSSS", TimeZone.getTimeZone('UTC'))
+    project.version = "${project.version}-SNAPSHOT.${snapshotTimestamp}"
+    logger.lifecycle("Snapshot version: ${project.version}")
+}
 archivesBaseName = "${project.archivebase}-${minecraftVersion}"
 
 pmd {
