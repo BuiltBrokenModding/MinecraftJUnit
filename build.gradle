@@ -208,6 +208,22 @@ publishing {
                     developerConnection = 'scm:git:ssh://git@github.com/BuiltBrokenModding/TestingKit.git'
                     url = 'https://github.com/BuiltBrokenModding/TestingKit'
                 }
+                withXml {
+                    // Exclude ForgeGradle's workspace-mapped Forge dependencies from the consumer POM.
+                    def pomNode = asNode()
+                    def dependenciesNode = pomNode.dependencies
+                    if (dependenciesNode) {
+                        def dependencyNode = dependenciesNode[0]
+                        dependencyNode.dependency.findAll {
+                            it.groupId.text() == 'net.minecraftforge' && it.artifactId.text() == 'forge'
+                        }.each {
+                            dependencyNode.remove(it)
+                        }
+                        if (!dependencyNode.children()) {
+                            pomNode.remove(dependencyNode)
+                        }
+                    }
+                }
             }
         }
     }

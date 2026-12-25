@@ -2,6 +2,8 @@
 
 Built Broken Modding TestKit is a Java test utility library for Minecraft Forge 1.14.4 mod workspaces. Its Maven coordinates are `com.builtbroken.modding.mc:testkit-forge:1.6.0`.
 
+The published POM intentionally omits ForgeGradle's workspace-mapped Forge dependency; consuming projects must provide a compatible Forge 1.14.4 development environment.
+
 ## Adding the library
 
 
@@ -9,7 +11,7 @@ Built Broken Modding TestKit is a Java test utility library for Minecraft Forge 
 repositories {
     //... existing repos...
     
-    mavenCentrel() // only needed for local development, otherwise use maven central
+    mavenCentral() // Add mavenLocal() before this when testing a local publication.
 }
 
 dependencies {
