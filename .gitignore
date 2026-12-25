@@ -23,6 +23,7 @@ html/downloads/
 downloads/
 settings/
 *.xml
+!spotless.eclipseformat.xml
 VoltzEngine.txt
 APP-AuthTest/
 CompiledWith.txt
