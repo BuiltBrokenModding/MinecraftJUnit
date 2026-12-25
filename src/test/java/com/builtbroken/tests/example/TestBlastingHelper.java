@@ -2,7 +2,6 @@ package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
 import com.builtbroken.mc.testing.junit.helpers.BlastingHelper;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
 import net.minecraft.item.ItemStack;
@@ -37,9 +36,9 @@ class TestBlastingHelper
 	}
 
 	@Test
-	void testVanillaGoldOreBlasting() throws IOException
+	void testGoldOreBlasting() throws IOException
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "blasting_gold_ore");
 
 		ItemStack result = BlastingHelper.assertBlasts(world, new ItemStack(Items.GOLD_INGOT),
 				new ItemStack(Items.GOLD_ORE));
@@ -48,19 +47,15 @@ class TestBlastingHelper
 	}
 
 	@Test
-	void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class, () -> BlastingHelper.assertBlasts(world,
 				new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
-	void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class, () -> BlastingHelper.assertBlasts(world,
 				new ItemStack(Items.IRON_INGOT), new ItemStack(Items.GOLD_ORE)));
 	}

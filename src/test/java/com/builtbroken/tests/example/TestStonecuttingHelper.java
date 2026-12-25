@@ -1,7 +1,6 @@
 package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.helpers.StonecuttingHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
@@ -37,9 +36,9 @@ class TestStonecuttingHelper
 	}
 
 	@Test
-	void testVanillaStonecutting() throws IOException
+	void testStonecutting() throws IOException
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "stonecutting_stone");
 
 		ItemStack result = StonecuttingHelper.assertCuts(world, new ItemStack(Items.STONE_BRICKS),
 				new ItemStack(Items.STONE));
@@ -48,19 +47,15 @@ class TestStonecuttingHelper
 	}
 
 	@Test
-	void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class, () -> StonecuttingHelper.assertCuts(world,
 				new ItemStack(Items.STONE_SLAB), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
-	void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> StonecuttingHelper.assertCuts(world, new ItemStack(Items.DIAMOND), new ItemStack(Items.STONE)));
 	}

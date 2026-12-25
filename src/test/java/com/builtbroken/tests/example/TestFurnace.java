@@ -1,7 +1,6 @@
 package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.testers.TestPlayer;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
@@ -145,7 +144,7 @@ class TestFurnace
 		Assertions.assertEquals(new ResourceLocation("minecraft", "furnace"),
 				Registry.BLOCK_ENTITY_TYPE.getKey(TileEntityType.FURNACE),
 				"The vanilla furnace tile type should be registered.");
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "smelting_iron_ore");
 		ForgeHooks.updateBurns();
 		Assertions.assertEquals(1600, ForgeHooks.getBurnTime(new ItemStack(Items.COAL)),
 				"Vanilla coal should be available as furnace fuel.");

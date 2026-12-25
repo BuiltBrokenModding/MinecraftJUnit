@@ -2,7 +2,6 @@ package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
 import com.builtbroken.mc.testing.junit.helpers.FurnaceHelper;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
 import net.minecraft.item.ItemStack;
@@ -37,9 +36,9 @@ class TestFurnaceHelper
 	}
 
 	@Test
-	void testVanillaIronOreSmelting() throws IOException
+	void testIronOreSmelting() throws IOException
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "smelting_iron_ore");
 
 		ItemStack result = FurnaceHelper.assertSmelts(world, new ItemStack(Items.IRON_INGOT),
 				new ItemStack(Items.IRON_ORE));
@@ -48,19 +47,15 @@ class TestFurnaceHelper
 	}
 
 	@Test
-	void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> FurnaceHelper.assertSmelts(world, new ItemStack(Items.IRON_INGOT), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
-	void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class, () -> FurnaceHelper.assertSmelts(world,
 				new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.IRON_ORE)));
 	}

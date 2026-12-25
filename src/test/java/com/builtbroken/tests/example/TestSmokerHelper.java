@@ -1,7 +1,6 @@
 package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.helpers.SmokerHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
@@ -37,9 +36,9 @@ class TestSmokerHelper
 	}
 
 	@Test
-	void testVanillaCodSmokerCooking() throws IOException
+	void testCodSmokerCooking() throws IOException
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "smoking_cod");
 
 		ItemStack result = SmokerHelper.assertSmokes(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.COD));
 
@@ -47,19 +46,15 @@ class TestSmokerHelper
 	}
 
 	@Test
-	void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> SmokerHelper.assertSmokes(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
-	void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> SmokerHelper.assertSmokes(world, new ItemStack(Items.COOKED_SALMON), new ItemStack(Items.COD)));
 	}

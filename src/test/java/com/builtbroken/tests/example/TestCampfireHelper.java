@@ -2,7 +2,6 @@ package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
 import com.builtbroken.mc.testing.junit.helpers.CampfireHelper;
-import com.builtbroken.mc.testing.junit.helpers.RecipeLoadingHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
 import net.minecraft.item.ItemStack;
@@ -37,9 +36,9 @@ class TestCampfireHelper
 	}
 
 	@Test
-	void testVanillaCodCampfireCooking() throws IOException
+	void testCodCampfireCooking() throws IOException
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
+		RecipeTestHelper.loadRecipe(world, "campfire_cod");
 
 		ItemStack result = CampfireHelper.assertCooks(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.COD));
 
@@ -47,19 +46,15 @@ class TestCampfireHelper
 	}
 
 	@Test
-	void testFailsWhenNoRecipeMatches() throws IOException
+	void testFailsWhenNoRecipeMatches()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> CampfireHelper.assertCooks(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
-	void testUnexpectedOutputFails() throws IOException
+	void testUnexpectedOutputFails()
 	{
-		RecipeLoadingHelper.loadVanillaRecipes(world);
-
 		Assertions.assertThrows(AssertionError.class,
 				() -> CampfireHelper.assertCooks(world, new ItemStack(Items.COOKED_SALMON), new ItemStack(Items.COD)));
 	}
