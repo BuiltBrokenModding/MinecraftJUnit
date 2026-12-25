@@ -49,4 +49,5 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/zizmor-venv"
           "$RUNNER_TEMP/zizmor-venv/bin/python" -m pip install --disable-pip-version-check "zizmor==$ZIZMOR_VERSION"
       - name: Audit GitHub Actions workflows
-        run: "$RUNNER_TEMP/zizmor-venv/bin/zizmor" --offline --format=github --strict-collection .
+        run: |
+          "$RUNNER_TEMP/zizmor-venv/bin/zizmor" --offline --format=github --strict-collection .

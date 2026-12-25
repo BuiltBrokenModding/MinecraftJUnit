@@ -120,12 +120,14 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/release/')
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ steps.release_version.outputs.version }}
+        CENTRAL_DEPLOYMENT_ID: ${{ steps.central_upload.outputs.deployment_id }}
       run: |
         gh release create "$GITHUB_REF_NAME" \
           --verify-tag \
           --draft \
           --title "Release $GITHUB_REF_NAME" \
-          --notes "Central Portal deployment: ${{ steps.central_upload.outputs.deployment_id }}" \
-          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}.jar" \
-          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}-sources.jar" \
-          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}-javadoc.jar"
+          --notes "Central Portal deployment: $CENTRAL_DEPLOYMENT_ID" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-$VERSION.jar" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-$VERSION-sources.jar" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-$VERSION-javadoc.jar"
