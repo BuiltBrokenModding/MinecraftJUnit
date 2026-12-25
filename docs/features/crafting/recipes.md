@@ -1,43 +1,99 @@
 # Recipe testing
 
-Use recipe helpers to exercise recipe loading and processing against a test world. Fake worlds do not load data-pack recipes automatically, so load the required recipes explicitly before testing them.
+Recipe tests have two parts: load the recipe into the test world's recipe manager, then assert that the appropriate crafting or processing helper produces the expected result. Fake worlds do not load data-pack recipes automatically, so recipes must be loaded explicitly. Prefer loading only the recipes a test needs; loading every vanilla recipe is convenient for multi-step vanilla crafting tests but can increase test time.
 
-## Loading
+## Loading recipes
 
-Before testing recipes they need to be loaded first.
+`RecipeLoadingHelper` supports these sources:
 
----
+| Source | Example | Notes |
+| --- | --- | --- |
+| Vanilla recipe resources on the runtime classpath | `loadVanillaRecipes(world)` | Loads all available `minecraft` recipes; use when a test needs several vanilla recipes. |
+| One JSON file | `loadRecipe(world, recipeId, recipeFile)` | Assigns the supplied namespaced ID to the JSON recipe. Returns `false` when Forge conditions prevent loading it. |
+| A mod or test classpath | `loadRecipes(world, resourceClass, namespace)` | Loads JSON files under `data/<namespace>/recipes` visible to that class's class loader. |
+| A recipes directory on disk | `loadRecipes(world, namespace, recipeDirectory)` | Loads JSON files recursively; IDs are derived from paths relative to the recipes directory. |
 
-To load the vanilla recipes use the follow: 
-
-```java
-RecipeLoadingHelper.loadVanillaRecipes(world);
-```
-
-Only recommended for doing complex recipe testing that requires multiple vanilla recipes. Otherwise, stay with a limited set or mod specific recipes. Doing so avoids long test load times.
-
----
-
-To load specific recipes run the following:
+For example, load a mod's packaged recipe resources or a directory of test fixtures:
 
 ```java
-RecipeLoadingHelper.loadRecipe(world, new ResourceLocation("examplemod", "recipes/example"), recipeFile);
+int modRecipeCount = RecipeLoadingHelper.loadRecipes(world, ExampleMod.class, "examplemod");
+int fixtureCount = RecipeLoadingHelper.loadRecipes(world, "examplemod_test", recipeDirectory);
 ```
 
-This is useful to load not only modded recipes but also fake recipes purely for testing.
+To load one fixture, pass its ID separately from its file path:
 
----
-
-To load multiple recipes for a mod:
-
-```java 
-RecipeLoadingHelper.loadRecipes(world, ExampleMod.class, "examplemod");
-RecipeLoadingHelper.loadRecipes(world, "examplemod", recipesDirectory);
+```java
+boolean loaded = RecipeLoadingHelper.loadRecipe(world,
+        new ResourceLocation("examplemod_test", "smelting/iron_ingot"), recipeJson);
+Assertions.assertTrue(loaded);
 ```
 
-## Crafting and processing support
+Here `recipeJson` is a `Path` to a JSON file. Its ID is `examplemod_test:smelting/iron_ingot`; it is not inferred from the file name. Tests can keep fixtures under `src/test/resources/data/<namespace>/recipes/` and load them through the test class loader or by resolving the resource to a `Path`.
 
-The following guides describe supported crafting and item-processing tiles, including how their helpers exercise each tile:
+## Testing a vanilla crafting recipe
+
+This example loads vanilla recipes and checks Minecraft's `minecraft:oak_planks` recipe using one oak log. `world` and `player` are the test world and player supplied by the test setup.
+
+```java
+@Test
+void testOakLogCraftsIntoPlanks() throws IOException
+{
+    int loaded = RecipeLoadingHelper.loadVanillaRecipes(world);
+    Assertions.assertTrue(loaded > 0);
+
+    ItemStack result = CraftingHelper.assertCrafts(player, world, new ItemStack(Items.OAK_PLANKS, 4),
+            CraftingGridType.PLAYER_INVENTORY, new ItemStack(Items.OAK_LOG));
+
+    Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.OAK_PLANKS, 4), result));
+}
+```
+
+For an isolated test, load only the required JSON recipe instead of the full vanilla set. [`TestCrafting`](../../../src/test/java/com/builtbroken/tests/example/TestCrafting.java) also demonstrates shaped and shapeless recipes, recipes loaded from a test resource, and a multi-step oak-log-to-torch chain. `CraftingHelper` uses Minecraft's standard grid crafting recipe type; a modded custom recipe type needs its own matching helper. Inputs are passed in row-major slot order, with `ItemStack.EMPTY` for empty slots.
+
+## Testing Minecraft processing recipes
+
+Minecraft's station recipes are ordinary recipe JSON with Minecraft recipe-type IDs and item IDs. For example, the following fixture describes the vanilla iron-ore smelting behavior:
+
+```json
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "minecraft:iron_ore"
+  },
+  "result": "minecraft:iron_ingot",
+  "experience": 0.7,
+  "cookingtime": 200
+}
+```
+
+In a test, load the fixture before asking `FurnaceHelper` to check the result:
+
+```java
+@Test
+void testIronOreSmelting() throws IOException
+{
+    RecipeTestHelper.loadRecipe(world, "smelting_iron_ore");
+
+    ItemStack result = FurnaceHelper.assertSmelts(world, new ItemStack(Items.IRON_INGOT),
+            new ItemStack(Items.IRON_ORE));
+
+    Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.IRON_INGOT), result));
+}
+```
+
+The repository's example fixture is [`smelting_iron_ore.json`](../../../src/test/resources/data/minecraftjunit_fixtures/recipes/smelting_iron_ore.json), and its test-local `RecipeTestHelper` loads it with the ID `minecraftjunit_fixtures:smelting_iron_ore`. That convenience class is not part of the library; use `RecipeLoadingHelper` or an equivalent test-local resource loader in your own tests.
+
+The same load-then-assert pattern applies to other Minecraft recipe types:
+
+| Minecraft recipe type | Test helper | Example test |
+| --- | --- | --- |
+| `minecraft:blasting` | `BlastFurnaceHelper.assertBlasts` | [`TestBlastFurnaceHelper`](../../../src/test/java/com/builtbroken/tests/example/TestBlastFurnaceHelper.java) |
+| `minecraft:campfire_cooking` | `CampfireHelper.assertCooks` | [`TestCampfireHelper`](../../../src/test/java/com/builtbroken/tests/example/TestCampfireHelper.java) |
+| `minecraft:smelting` | `FurnaceHelper.assertSmelts` | [`TestFurnaceHelper`](../../../src/test/java/com/builtbroken/tests/example/TestFurnaceHelper.java) |
+| `minecraft:smoking` | `SmokerHelper.assertSmokes` | [`TestSmokerHelper`](../../../src/test/java/com/builtbroken/tests/example/TestSmokerHelper.java) |
+| `minecraft:stonecutting` | `StonecuttingHelper.assertCuts` | [`TestStonecuttingHelper`](../../../src/test/java/com/builtbroken/tests/example/TestStonecuttingHelper.java) |
+
+## Crafting and processing guides
 
 - [Crafting grids](crafting-grids.md)
 - [Stonecutter](stonecutter.md)
@@ -48,7 +104,7 @@ The following guides describe supported crafting and item-processing tiles, incl
 - [Brewing stand](brewing-stand.md)
 - [Anvil](anvil.md)
 
-## Recipe loading API and example
+## API reference
 
-- API source: [`RecipeLoadingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java)
-- Recipe loading and crafting example: [`TestCrafting`](../../../src/test/java/com/builtbroken/tests/example/TestCrafting.java)
+- Loader API: [`RecipeLoadingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java)
+- Crafting API: [`CraftingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/CraftingHelper.java)
