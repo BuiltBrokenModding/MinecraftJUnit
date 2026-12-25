@@ -75,4 +75,4 @@ ContainerTestHelper.assertSlot(container, destinationSlot, expectedStack);
 .\gradlew.bat test --tests com.builtbroken.tests.example.TestFurnaceUi
 ```
 
-The pixel buffer is only a simulation built from the container's slot data and the stack's display name. It does not render `FurnaceScreen`, `DispenserScreen`, `ChestScreen`, or `SmokerScreen`; it does not load their textures, run Minecraft's item/font tooltip rendering, or exercise OpenGL. Validating actual client visuals requires an initialized client rendering context.
+The pixel buffer is only a simulation built from the container's slot data and the stack's display name. It does not render `FurnaceScreen`, `DispenserScreen`, `ChestScreen`, or `SmokerScreen`; it does not load their textures, run Minecraft's item/font tooltip rendering, or exercise OpenGL. Validating actual client visuals requires an initialized client rendering context. Repository agents can optionally use Minecraft Mod MCP to compare mocked behavior with the corresponding behavior in a real client; see `AGENTS.md` for local setup guidance.

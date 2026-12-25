@@ -28,6 +28,20 @@ Verify the wrapper is using Java 8 with `.\gradlew.bat --version`; the `JVM` lin
 
 Gradle's test task uses JUnit Platform and runs with `run_tests` as its working directory; this is configured in `build.gradle`. ForgeGradle client and server runs are also configured there for manual runtime verification when needed.
 
+## Optional in-game checks with Minecraft Mod MCP
+
+Minecraft Mod MCP can optionally help an agent compare behavior exercised by mocked tests with what happens in the real Minecraft client, or inspect UI/rendering that the mocks do not cover. Treat it as a guided manual cross-check, not an automated JUnit test or a replacement for the mock-based test suite; use a disposable world for experiments.
+
+The local Junie MCP configuration at `.junie/mcp/mcp.json` starts the pinned `minecraft-mod-mcp` bridge. For the Forge 1.14.4 development client, install the matching [v0.4.40 Forge mod JAR](https://github.com/langyo/minecraft-mod-mcp/releases/download/v0.4.40/minecraft-mcp-1.14.4-forge-v0.4.40.jar) in the ignored `run/mods` directory. Its SHA-256 is `d7f44c8f14e66b5e316429c273a426f4ddb300957b6492dd93cfd53bf9b43ec0`.
+
+Launch the client with MCP control explicitly enabled for that run:
+
+```powershell
+.\gradlew.bat runClient -PmcpRemoteControl=true
+```
+
+This opt-in enables remote control and Windows background input only for that client launch. After configuring the MCP server, reload or restart the Junie session so its tools become available, then connect to the running game. Keep in-game observations distinct from mock-test results and report any manual setup or interaction blockers.
+
 ## Java Formatting and Commit Hook
 
 Run Spotless before committing Java changes. Use `.\gradlew.bat spotlessApply` to format Java sources and `.\gradlew.bat spotlessCheck` to check the full source tree. The repository's pre-commit hook checks only staged Java files; enable it once per clone with:
