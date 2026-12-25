@@ -37,6 +37,28 @@ class TestWorldTestHelper
 	}
 
 	@Test
+	void fillsInclusiveBlockVolumeBetweenCorners()
+	{
+		BlockState blockState = Blocks.GRASS_BLOCK.getDefaultState();
+		BlockPos firstCorner = new BlockPos(1, 2, 3);
+		BlockPos secondCorner = new BlockPos(-1, 0, 1);
+
+		WorldTestHelper.fillBlockVolume(world, blockState, firstCorner, secondCorner);
+
+		for (int x = -1; x <= 1; x++)
+		{
+			for (int y = 0; y <= 2; y++)
+			{
+				for (int z = 1; z <= 3; z++)
+				{
+					Assertions.assertSame(blockState, world.getBlockState(new BlockPos(x, y, z)));
+				}
+			}
+		}
+		Assertions.assertNotSame(blockState, world.getBlockState(new BlockPos(2, 2, 3)));
+	}
+
+	@Test
 	void assertsBlockStateAfterTickActions()
 	{
 		BlockPos pos = new BlockPos(1, 2, 3);

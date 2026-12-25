@@ -37,6 +37,20 @@ public final class ReflectionHelpers
 	}
 
 	@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
+	public static Object getPrivateField(Class<?> clss, String fieldName, Object object)
+	{
+		try
+		{
+			Field field = clss.getDeclaredField(fieldName);
+			field.setAccessible(true);
+			return field.get(object);
+		} catch (Exception e)
+		{
+			throw new RuntimeException("Failed to get private field [" + fieldName + "] on [" + clss + "]", e);
+		}
+	}
+
+	@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 	public static void setPrivateField(Class clss, String fieldName, Object object, Object value)
 	{
 		try
