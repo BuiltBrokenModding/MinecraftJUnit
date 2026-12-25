@@ -56,21 +56,25 @@ StonecuttingHelper.assertCuts(world, expectedStoneBricks, stoneInput);
 ### Coal Furnace
 
 ```java
+FurnaceHelper.assertSmelts(world, new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_ORE));
 ```
 
 ### Blast Furnace
 
 ```java
+BlastFurnaceHelper.assertBlasts(world, new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.GOLD_ORE));
 ```
 
 ### Smoker
 
 ```java
+SmokerHelper.assertSmokes(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.COD));
 ```
 
 ### Campfire
 
 ```java
+CampfireHelper.assertCooks(world, new ItemStack(Items.COOKED_COD), new ItemStack(Items.COD));
 ```
 
 ### Brewing Stand
@@ -93,5 +97,9 @@ AnvilHelper.assertRenames(player, namedItem, inputItem, "My Item");
 - API source: [`RecipeLoadingHelper`](../../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java)
 - Recipe loading and crafting: [`TestCrafting`](../../src/test/java/com/builtbroken/tests/example/TestCrafting.java)
 - Stonecutting: [`TestStonecuttingHelper`](../../src/test/java/com/builtbroken/tests/example/TestStonecuttingHelper.java)
+- Furnace smelting: [`TestFurnaceHelper`](../../src/test/java/com/builtbroken/tests/example/TestFurnaceHelper.java)
+- Blast furnace: [`TestBlastFurnaceHelper`](../../src/test/java/com/builtbroken/tests/example/TestBlastFurnaceHelper.java)
+- Smoker: [`TestSmokerHelper`](../../src/test/java/com/builtbroken/tests/example/TestSmokerHelper.java)
+- Campfire: [`TestCampfireHelper`](../../src/test/java/com/builtbroken/tests/example/TestCampfireHelper.java)
 - Brewing: [`TestPotionHelper`](../../src/test/java/com/builtbroken/tests/example/TestPotionHelper.java)
 - Repair and renaming: [`TestAnvilHelper`](../../src/test/java/com/builtbroken/tests/example/TestAnvilHelper.java)
