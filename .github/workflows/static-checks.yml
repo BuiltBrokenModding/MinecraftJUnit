@@ -27,7 +27,7 @@ jobs:
         env:
           ACTIONLINT_VERSION: '1.7.12'
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@"$ACTIONLINT_VERSION"
+          go install github.com/rhysd/actionlint/cmd/actionlint@"v$ACTIONLINT_VERSION"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Check ShellCheck is available
         run: shellcheck --version
