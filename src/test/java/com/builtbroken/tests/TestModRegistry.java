@@ -6,13 +6,21 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.registry.Bootstrap;
 import net.minecraft.util.registry.Registry;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestModRegistry
 {
 	private static final String MOD_ID = "minecraftjunit";
+	@BeforeEach
+	void registerVanillaContent()
+	{
+		Bootstrap.register();
+	}
+
 	@Test
 	void testInvalidBlockItemDoesNotPartiallyRegisterBlock()
 	{
