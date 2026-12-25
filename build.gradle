@@ -186,8 +186,8 @@ publishing {
             artifact javadocJar
 
             pom {
-                name = 'MinecraftJUnit'
-                description = 'JUnit test utilities for Minecraft Forge workspaces.'
+                name = 'BuiltBroken MC Mod TestKit'
+                description = 'Built Broken\'s testing utilities and helpers for Minecraft mod workspaces.\n\nNOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.'
                 licenses {
                     license {
                         name = 'MIT License'

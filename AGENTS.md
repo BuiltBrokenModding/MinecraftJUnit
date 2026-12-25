@@ -4,7 +4,7 @@ This file provides guidance for AI coding agents working in this repository.
 
 ## Project Info
 
-* **Project**: MinecraftJUnit, a Java library of test utilities for writing JUnit tests in Minecraft Forge workspaces (see `README.md`).
+* **Project**: BuiltBroken MC Mod TestKit, a Java library of test utilities for writing JUnit tests in Minecraft mod workspaces (see `README.md`).
 * **Build system**: Gradle with ForgeGradle; use the repository's `gradlew` or `gradlew.bat` wrapper.
 * **Minecraft/Forge dependencies and Java compatibility**: declared in `build.gradle`; consult it rather than duplicating version values in documentation.
 * **Project name**: declared in `settings.gradle`.

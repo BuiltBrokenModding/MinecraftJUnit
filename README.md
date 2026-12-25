@@ -1,9 +1,14 @@
-# MinecraftJUnit
-Lib designed to support JUnit testing in a Minecraft Forge workspace.
+# Built Broken Modding TestKit
+
+**NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
+
+Built Broken's testing utilities and helpers for Minecraft mod workspaces.
+
+
 
 ## Publishing and consuming
 
-The Maven coordinates are `com.builtbroken:minecraftjunit:1.5.0`. Publish to the local Maven cache for development with:
+The Maven coordinates are `com.builtbroken.modding.mc:testkit-forge:1.5.0`. Publish to the local Maven cache for development with:
 
 ```powershell
 .\gradlew.bat publishToMavenLocal
@@ -29,7 +34,7 @@ repositories {
 }
 
 dependencies {
-    testImplementation fg.deobf('com.builtbroken:minecraftjunit:1.5.0')
+    testImplementation fg.deobf('com.builtbroken.modding.mc:testkit-forge:1.5.0')
 }
 ```
 

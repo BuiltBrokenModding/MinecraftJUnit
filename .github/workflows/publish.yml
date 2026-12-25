@@ -36,7 +36,7 @@ jobs:
         prerelease: false
     - name: Get the version
       id: get_version
-      run: echo ::set-output name=VERSION::$(echo $GITHUB_REF | cut -d / -f 3)
+      run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
     - name: Upload Jar
       id: upload-release-jar
       uses: actions/upload-release-asset@v1.0.1
@@ -44,8 +44,8 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ./build/libs/MinecraftJUnit-${{ steps.get_version.outputs.VERSION }}.jar
-        asset_name: MinecraftJUnit-${{ steps.get_version.outputs.VERSION }}.jar
+        asset_path: ./build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}.jar
+        asset_name: BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}.jar
         asset_content_type: application/zip
     - name: Upload Sources
       id: upload-release-docs
@@ -54,6 +54,6 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ./build/libs/MinecraftJUnit-${{ steps.get_version.outputs.VERSION }}-sources.jar
-        asset_name: MinecraftJUnit-${{ steps.get_version.outputs.VERSION }}-sources.jar
+        asset_path: ./build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}-sources.jar
+        asset_name: BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}-sources.jar
         asset_content_type: application/zip
