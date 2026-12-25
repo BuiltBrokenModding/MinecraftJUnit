@@ -66,3 +66,13 @@ ContainerTestHelper.shiftClick(container, player, 0);
 ContainerTestHelper.assertSlot(container, 0, ItemStack.EMPTY);
 ContainerTestHelper.assertSlot(container, destinationSlot, expectedStack);
 ```
+
+### Testing inventory screens without launching the client
+
+`InventoryScreenTestHelper` provides reusable slot-coordinate assertions, a schematic renderer, and pixel assertions for inventory-style containers. `TestFurnaceUi` demonstrates it with furnace, dispenser, three-row chest, and smoker layouts, then checks furnace item insertion rules and an item-name tooltip in an in-memory Java2D pixel buffer:
+
+```powershell
+.\gradlew.bat test --tests com.builtbroken.tests.example.TestFurnaceUi
+```
+
+The pixel buffer is only a simulation built from the container's slot data and the stack's display name. It does not render `FurnaceScreen`, `DispenserScreen`, `ChestScreen`, or `SmokerScreen`; it does not load their textures, run Minecraft's item/font tooltip rendering, or exercise OpenGL. Validating actual client visuals requires an initialized client rendering context.
