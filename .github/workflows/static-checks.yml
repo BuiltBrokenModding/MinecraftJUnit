@@ -1,0 +1,52 @@
+name: Workflow Static Checks
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+  pull_request:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint and ShellCheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: '1.7.12'
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@"$ACTIONLINT_VERSION"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Check ShellCheck is available
+        run: shellcheck --version
+      - name: Lint workflows and embedded shell scripts
+        run: actionlint -color
+
+  zizmor:
+    name: zizmor security analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install zizmor
+        env:
+          ZIZMOR_VERSION: '1.33.1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor-venv"
+          "$RUNNER_TEMP/zizmor-venv/bin/python" -m pip install --disable-pip-version-check "zizmor==$ZIZMOR_VERSION"
+      - name: Audit GitHub Actions workflows
+        run: "$RUNNER_TEMP/zizmor-venv/bin/zizmor" --offline --format=github --strict-collection .
