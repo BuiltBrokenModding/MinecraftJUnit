@@ -19,6 +19,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'jacoco'
 apply plugin: 'pmd'
+apply plugin: 'signing'
 
 def minecraftVersion = project.minecraftVersion
 
@@ -252,4 +253,26 @@ publishing {
             }
         }
     }
+}
+
+def signingKeyId = System.getenv('SIGNING_KEY_ID')
+def signingKeyRingFile = System.getenv('SIGNING_SECRET_KEY_RING_FILE')
+def signingPassword = System.getenv('SIGNING_PASSWORD')
+
+if (signingKeyId) {
+    project.ext.set('signing.keyId', signingKeyId)
+}
+if (signingKeyRingFile) {
+    project.ext.set('signing.secretKeyRingFile', signingKeyRingFile)
+}
+if (signingPassword) {
+    project.ext.set('signing.password', signingPassword)
+}
+
+def isReleaseVersion = !project.version.toString().toUpperCase().contains('SNAPSHOT')
+signing {
+    required {
+        isReleaseVersion && (gradle.taskGraph.hasTask('publish') || gradle.taskGraph.hasTask('signMavenJavaPublication'))
+    }
+    sign publishing.publications.mavenJava
 }
