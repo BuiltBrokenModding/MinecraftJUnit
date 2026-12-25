@@ -17,7 +17,7 @@ dependencies {
 }
 ```
 
-For a complete working test and its `TestManager` lifecycle, see [`TestCrafting`](../src/test/java/com/builtbroken/tests/example/TestCrafting.java) and the [recipe testing guide](features/recipe-testing.md).
+For a complete working test and its `TestManager` lifecycle, see [`TestCrafting`](../src/test/java/com/builtbroken/tests/example/TestCrafting.java) and the [recipe testing guide](features/crafting/recipes.md).
 
 ## Publish locally
 

@@ -10,6 +10,6 @@ This documentation is organized around common tasks when writing tests for Minec
 
 | Feature | Status | Guide | Helper source | Representative test |
 | --- | --- | --- | --- | --- |
-| Loading and exercising recipes | Available | [Recipe testing](features/recipe-testing.md) | [`RecipeLoadingHelper`](../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java) | [`TestCrafting`](../src/test/java/com/builtbroken/tests/example/TestCrafting.java) |
+| Loading and exercising recipes | Available | [Recipe testing](features/crafting/recipes.md) | [`RecipeLoadingHelper`](../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java) | [`TestCrafting`](../src/test/java/com/builtbroken/tests/example/TestCrafting.java) |
 | Container slot and transfer checks | Available | [Container interactions](features/container-interactions.md) | [`ContainerTestHelper`](../src/main/java/com/builtbroken/mc/testing/junit/helpers/ContainerTestHelper.java) | [`TestContainerTestHelper`](../src/test/java/com/builtbroken/mc/testing/junit/helpers/TestContainerTestHelper.java) |
 | Inventory layout and schematic pixel checks | Test-only example | [Inventory-screen checks](features/inventory-screens.md) | [`InventoryScreenTestHelper`](../src/test/java/com/builtbroken/mc/testing/junit/helpers/InventoryScreenTestHelper.java) | [`TestFurnaceUi`](../src/test/java/com/builtbroken/tests/example/TestFurnaceUi.java) |

@@ -7,6 +7,6 @@ Built Broken's testing utilities and helpers for Minecraft mod workspaces target
 Start with the [documentation guide map](docs/index.md). It links setup instructions, feature guides, helper sources, and representative tests.
 
 - [Getting started, publishing, and consuming](docs/getting-started.md)
-- [Recipe testing](docs/features/recipe-testing.md)
+- [Recipe testing](docs/features/crafting/recipes.md)
 - [Container interactions](docs/features/container-interactions.md)
 - [Inventory-screen checks](docs/features/inventory-screens.md)
