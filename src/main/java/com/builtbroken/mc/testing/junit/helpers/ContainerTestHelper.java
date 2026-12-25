@@ -15,7 +15,16 @@ public final class ContainerTestHelper
 {
 	private static final String CONTAINER_PARAMETER = "container";
 
-	/** Sets a container slot to a copy of the given stack. */
+	/**
+	 * Sets a container slot to a copy of the given stack.
+	 *
+	 * @param container
+	 *            the container to update
+	 * @param slotIndex
+	 *            the index of the slot to update
+	 * @param stack
+	 *            the stack to copy into the slot
+	 */
 	public static void setSlot(Container container, int slotIndex, ItemStack stack)
 	{
 		Objects.requireNonNull(container, CONTAINER_PARAMETER);
@@ -23,7 +32,17 @@ public final class ContainerTestHelper
 		container.getSlot(slotIndex).putStack(stack.copy());
 	}
 
-	/** Asserts that a container slot contains the expected stack. */
+	/**
+	 * Asserts that a container slot contains the expected stack.
+	 *
+	 * @param container
+	 *            the container to inspect
+	 * @param slotIndex
+	 *            the index of the slot to inspect
+	 * @param expectedStack
+	 *            the expected slot contents
+	 * @return a copy of the stack in the slot
+	 */
 	public static ItemStack assertSlot(Container container, int slotIndex, ItemStack expectedStack)
 	{
 		Objects.requireNonNull(container, CONTAINER_PARAMETER);
@@ -37,6 +56,18 @@ public final class ContainerTestHelper
 	/**
 	 * Runs the supplied tick action the requested number of times, then asserts the
 	 * slot contents.
+	 *
+	 * @param container
+	 *            the container to inspect
+	 * @param slotIndex
+	 *            the index of the slot to inspect
+	 * @param expectedStack
+	 *            the expected slot contents
+	 * @param tickCount
+	 *            the number of times to run the tick action
+	 * @param tickAction
+	 *            the action to run for each tick
+	 * @return a copy of the stack in the slot after ticking
 	 */
 	public static ItemStack assertSlotAfterTicks(Container container, int slotIndex, ItemStack expectedStack,
 			int tickCount, Runnable tickAction)
@@ -60,7 +91,16 @@ public final class ContainerTestHelper
 		return actualStack;
 	}
 
-	/** Simulates a shift-click using the container's quick-move action. */
+	/**
+	 * Simulates a shift-click using the container's quick-move action.
+	 *
+	 * @param container
+	 *            the container to click
+	 * @param player
+	 *            the player performing the click
+	 * @param slotIndex
+	 *            the index of the slot to shift-click
+	 */
 	public static void shiftClick(Container container, PlayerEntity player, int slotIndex)
 	{
 		Objects.requireNonNull(container, CONTAINER_PARAMETER);

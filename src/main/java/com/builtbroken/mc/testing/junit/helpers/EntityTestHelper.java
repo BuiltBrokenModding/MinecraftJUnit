@@ -9,7 +9,14 @@ import net.minecraft.entity.Entity;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class EntityTestHelper
 {
-	/** Ticks the entity the requested number of times. */
+	/**
+	 * Ticks the entity the requested number of times.
+	 *
+	 * @param entity
+	 *            the entity to tick
+	 * @param tickCount
+	 *            the number of times to tick the entity
+	 */
 	public static void tickEntity(Entity entity, int tickCount)
 	{
 		Objects.requireNonNull(entity, "entity");

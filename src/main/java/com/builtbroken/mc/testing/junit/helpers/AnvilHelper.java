@@ -16,6 +16,14 @@ public final class AnvilHelper
 	 * Asserts that repairing or combining the input items produces the expected
 	 * output.
 	 *
+	 * @param player
+	 *            the player used to perform the anvil operation
+	 * @param expectedOutput
+	 *            the expected result
+	 * @param leftInput
+	 *            the item placed in the left input slot
+	 * @param rightInput
+	 *            the item placed in the right input slot
 	 * @return the result produced by the anvil operation
 	 */
 	public static ItemStack assertRepairs(PlayerEntity player, ItemStack expectedOutput, ItemStack leftInput,
@@ -27,6 +35,14 @@ public final class AnvilHelper
 	/**
 	 * Asserts that renaming the input item produces the expected output.
 	 *
+	 * @param player
+	 *            the player used to perform the anvil operation
+	 * @param expectedOutput
+	 *            the expected result
+	 * @param input
+	 *            the item to rename
+	 * @param newName
+	 *            the name to apply to the item
 	 * @return the result produced by the anvil operation
 	 */
 	public static ItemStack assertRenames(PlayerEntity player, ItemStack expectedOutput, ItemStack input,

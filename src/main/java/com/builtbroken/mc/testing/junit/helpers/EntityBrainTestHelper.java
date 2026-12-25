@@ -15,7 +15,15 @@ import net.minecraft.entity.ai.goal.PrioritizedGoal;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class EntityBrainTestHelper
 {
-	/** Removes registered goals that do not match the supplied filter. */
+	/**
+	 * Removes registered goals that do not match the supplied filter.
+	 *
+	 * @param selector
+	 *            the goal selector to update
+	 * @param goalFilter
+	 *            the predicate that selects goals to retain
+	 * @return the retained goals
+	 */
 	public static List<Goal> retainGoals(GoalSelector selector, Predicate<Goal> goalFilter)
 	{
 		Objects.requireNonNull(selector, "selector");

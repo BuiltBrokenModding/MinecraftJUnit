@@ -20,6 +20,16 @@ public final class CraftingHelper
 	 * expected output. Input stacks are placed in row-major slot order; use
 	 * {@link ItemStack#EMPTY} for empty slots.
 	 *
+	 * @param player
+	 *            the player for the crafting container
+	 * @param world
+	 *            the world whose recipe manager is checked
+	 * @param expectedOutput
+	 *            the expected crafting result
+	 * @param gridType
+	 *            the standard crafting grid dimensions to use
+	 * @param inputs
+	 *            input stacks in row-major slot order
 	 * @return the result produced by the matching recipe
 	 */
 	public static ItemStack assertCrafts(PlayerEntity player, World world, ItemStack expectedOutput,
@@ -35,6 +45,20 @@ public final class CraftingHelper
 	 * produces the expected output. Input stacks are placed in row-major slot
 	 * order; use {@link ItemStack#EMPTY} for empty slots.
 	 *
+	 * @param player
+	 *            the player for the crafting container
+	 * @param world
+	 *            the world whose recipe manager is checked
+	 * @param expectedOutput
+	 *            the expected crafting result
+	 * @param gridType
+	 *            the crafting grid type
+	 * @param width
+	 *            the crafting grid width
+	 * @param height
+	 *            the crafting grid height
+	 * @param inputs
+	 *            input stacks in row-major slot order
 	 * @return the result produced by the matching recipe
 	 */
 	public static ItemStack assertCrafts(PlayerEntity player, World world, ItemStack expectedOutput,

@@ -13,6 +13,12 @@ public final class BlastingHelper
 	/**
 	 * Asserts that blasting the input produces the expected output.
 	 *
+	 * @param world
+	 *            the world whose recipes are checked
+	 * @param expectedOutput
+	 *            the expected result
+	 * @param input
+	 *            the item to blast
 	 * @return the result produced by the matching recipe
 	 */
 	public static ItemStack assertBlasts(World world, ItemStack expectedOutput, ItemStack input)

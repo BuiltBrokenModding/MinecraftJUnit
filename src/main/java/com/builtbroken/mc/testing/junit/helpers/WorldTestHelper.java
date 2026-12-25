@@ -11,7 +11,18 @@ import net.minecraft.world.World;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorldTestHelper
 {
-	/** Fills every block position in the inclusive volume between two corners. */
+	/**
+	 * Fills every block position in the inclusive volume between two corners.
+	 *
+	 * @param world
+	 *            the world to update
+	 * @param blockState
+	 *            the state to place at each position
+	 * @param firstCorner
+	 *            one corner of the volume
+	 * @param secondCorner
+	 *            the opposite corner of the volume
+	 */
 	@SuppressWarnings("PMD.DataflowAnomalyAnalysis")
 	public static void fillBlockVolume(World world, BlockState blockState, BlockPos firstCorner, BlockPos secondCorner)
 	{
@@ -42,6 +53,18 @@ public final class WorldTestHelper
 	/**
 	 * Runs the supplied tick action the requested number of times, then asserts the
 	 * block state.
+	 *
+	 * @param world
+	 *            the world to inspect
+	 * @param pos
+	 *            the block position to inspect
+	 * @param expectedState
+	 *            the expected block state
+	 * @param tickCount
+	 *            the number of times to run the tick action
+	 * @param tickAction
+	 *            the action to run for each tick
+	 * @return the block state found after ticking
 	 */
 	public static BlockState assertBlockStateAfterTicks(World world, BlockPos pos, BlockState expectedState,
 			int tickCount, Runnable tickAction)

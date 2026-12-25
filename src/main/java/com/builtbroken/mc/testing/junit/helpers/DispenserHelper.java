@@ -18,6 +18,16 @@ public final class DispenserHelper
 	 * Asserts that a dispenser behavior produces the expected stack at the given
 	 * world position.
 	 *
+	 * @param world
+	 *            the world containing the dispenser
+	 * @param dispenserPosition
+	 *            the position used as the dispenser source
+	 * @param behavior
+	 *            the dispense behavior to invoke
+	 * @param expectedOutput
+	 *            the expected resulting stack
+	 * @param input
+	 *            the stack passed to the behavior
 	 * @return the stack returned by the dispenser behavior
 	 */
 	public static ItemStack assertDispenses(World world, BlockPos dispenserPosition, IDispenseItemBehavior behavior,
@@ -32,6 +42,14 @@ public final class DispenserHelper
 	 * Asserts that a dispenser behavior produces the expected stack for the given
 	 * block source.
 	 *
+	 * @param source
+	 *            the source passed to the behavior
+	 * @param behavior
+	 *            the dispense behavior to invoke
+	 * @param expectedOutput
+	 *            the expected resulting stack
+	 * @param input
+	 *            the stack passed to the behavior
 	 * @return the stack returned by the dispenser behavior
 	 */
 	public static ItemStack assertDispenses(IBlockSource source, IDispenseItemBehavior behavior,

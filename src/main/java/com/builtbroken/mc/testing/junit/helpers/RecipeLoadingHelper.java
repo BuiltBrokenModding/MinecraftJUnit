@@ -52,7 +52,11 @@ public final class RecipeLoadingHelper
 	/**
 	 * Loads vanilla recipes available on the runtime classpath.
 	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
 	 * @return the number of recipes loaded
+	 * @throws IOException
+	 *             if the recipe resources cannot be read
 	 */
 	public static int loadVanillaRecipes(World world) throws IOException
 	{
@@ -62,7 +66,15 @@ public final class RecipeLoadingHelper
 	/**
 	 * Loads one recipe JSON file using its explicit recipe ID.
 	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipe
+	 * @param recipeId
+	 *            the ID to assign to the recipe
+	 * @param recipeFile
+	 *            the JSON file containing the recipe
 	 * @return true if the recipe's Forge conditions allowed it to load
+	 * @throws IOException
+	 *             if the recipe file cannot be read
 	 */
 	public static boolean loadRecipe(World world, ResourceLocation recipeId, Path recipeFile) throws IOException
 	{
@@ -100,7 +112,15 @@ public final class RecipeLoadingHelper
 	 * Loads all recipe JSON files below a recipes directory. IDs are derived from
 	 * paths relative to that directory.
 	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
+	 * @param namespace
+	 *            the namespace used to form recipe IDs
+	 * @param recipeDirectory
+	 *            the directory containing recipe JSON files
 	 * @return the number of recipes loaded
+	 * @throws IOException
+	 *             if the recipe files cannot be read
 	 */
 	public static int loadRecipes(World world, String namespace, Path recipeDirectory) throws IOException
 	{
@@ -133,7 +153,15 @@ public final class RecipeLoadingHelper
 	 * folder or JAR. The class is used to select the class loader that can see the
 	 * mod's resources.
 	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
+	 * @param modClass
+	 *            a class whose class loader can access the mod resources
+	 * @param namespace
+	 *            the namespace containing the recipe resources
 	 * @return the number of recipes loaded
+	 * @throws IOException
+	 *             if recipe resources cannot be found or read
 	 */
 	@SuppressWarnings("PMD.UseProperClassLoader")
 	public static int loadRecipes(World world, Class<?> modClass, String namespace) throws IOException

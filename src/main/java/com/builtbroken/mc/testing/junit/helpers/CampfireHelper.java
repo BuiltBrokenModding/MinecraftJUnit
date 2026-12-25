@@ -13,6 +13,12 @@ public final class CampfireHelper
 	/**
 	 * Asserts that cooking the input on a campfire produces the expected output.
 	 *
+	 * @param world
+	 *            the world whose recipes are checked
+	 * @param expectedOutput
+	 *            the expected result
+	 * @param input
+	 *            the item to cook
 	 * @return the result produced by the matching recipe
 	 */
 	public static ItemStack assertCooks(World world, ItemStack expectedOutput, ItemStack input)

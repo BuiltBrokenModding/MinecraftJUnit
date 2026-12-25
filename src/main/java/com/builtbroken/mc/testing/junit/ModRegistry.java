@@ -25,6 +25,9 @@ public class ModRegistry
 	 * @param name
 	 *            The mod-unique name to register it as, will get prefixed by your
 	 *            modid.
+	 * @param <B>
+	 *            The block type.
+	 * @return the registered block
 	 */
 	public static <B extends Block> B registerBlock(B block, String name)
 	{
@@ -42,6 +45,9 @@ public class ModRegistry
 	 * @param name
 	 *            The mod-unique name to register it as, will get prefixed by your
 	 *            modid.
+	 * @param <B>
+	 *            The block type.
+	 * @return the registered block
 	 */
 	public static <B extends Block> B registerBlock(B block, Class<? extends BlockItem> itemclass, String name)
 	{

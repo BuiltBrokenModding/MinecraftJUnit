@@ -31,6 +31,8 @@ public final class LootTableLoadingHelper
 	/**
 	 * Loads all vanilla loot tables into the server.
 	 *
+	 * @param server
+	 *            the server whose loot table manager is reloaded
 	 * @return the number of loaded loot tables, excluding the built-in empty table
 	 */
 	public static int loadVanillaLootTables(MinecraftServer server)
@@ -47,7 +49,13 @@ public final class LootTableLoadingHelper
 	 * Loads all loot tables below {@code data/<namespace>/loot_tables} in the
 	 * supplied resource-pack root directory, without loading vanilla loot tables.
 	 *
+	 * @param server
+	 *            the server whose loot table manager is reloaded
+	 * @param resourcePackRoot
+	 *            the root directory of the resource pack
 	 * @return the number of loaded loot tables, excluding the built-in empty table
+	 * @throws IOException
+	 *             if the resource pack cannot be opened or read
 	 */
 	public static int loadLootTables(MinecraftServer server, Path resourcePackRoot) throws IOException
 	{

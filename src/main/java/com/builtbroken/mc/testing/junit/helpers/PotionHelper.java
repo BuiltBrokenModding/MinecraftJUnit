@@ -14,6 +14,12 @@ public final class PotionHelper
 	 * Asserts that brewing the input potion with the ingredient produces the
 	 * expected output.
 	 *
+	 * @param expectedOutput
+	 *            the expected result
+	 * @param input
+	 *            the input potion stack
+	 * @param ingredient
+	 *            the brewing ingredient stack
 	 * @return the result produced by the brewing conversion
 	 */
 	public static ItemStack assertBrews(ItemStack expectedOutput, ItemStack input, ItemStack ingredient)

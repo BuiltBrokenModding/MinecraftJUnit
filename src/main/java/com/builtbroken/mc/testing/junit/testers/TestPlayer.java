@@ -81,6 +81,10 @@ public class TestPlayer extends ServerPlayerEntity
 	/**
 	 * Uses the item held in the requested hand through its normal right-click
 	 * behavior.
+	 *
+	 * @param hand
+	 *            the hand holding the item to use
+	 * @return the result of the item's right-click behavior
 	 */
 	public ActionResult<ItemStack> useItem(Hand hand)
 	{
