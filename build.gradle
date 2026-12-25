@@ -20,8 +20,10 @@ apply plugin: 'eclipse'
 apply plugin: 'jacoco'
 apply plugin: 'pmd'
 
+def minecraftVersion = project.minecraftVersion
+
 group = project.groupid
-archivesBaseName = project.archivebase
+archivesBaseName = "${project.archivebase}-${minecraftVersion}"
 
 pmd {
     toolVersion = '6.55.0'
@@ -47,7 +49,7 @@ def ideaJdkName = javaVersion.toString()
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = javaVersion
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.14.4-28.2.26'
+    minecraft "net.minecraftforge:forge:${minecraftVersion}-28.2.26"
 
     //Lombok
     compileOnly 'org.projectlombok:lombok:1.18.48'
@@ -79,7 +81,7 @@ idea {
 }
 
 minecraft {
-    mappings channel: 'snapshot', version: '20200119-1.14.4'
+    mappings channel: 'snapshot', version: "20200119-${minecraftVersion}"
 
     accessTransformer = file('src/main/resources/MJU_at.cfg')
 
