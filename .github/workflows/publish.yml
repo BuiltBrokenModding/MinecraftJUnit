@@ -1,59 +1,131 @@
 name: Publish
 
-on:  
-  create:
+on:
+  push:
     tags:
-      - v*
+      - '**'
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
-    - uses: actions/checkout@v1
-    - name: Set up JDK 1.8
-      uses: actions/setup-java@v1
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       with:
-        java-version: 1.8
-    - name: Chmod gradlew
-      run: chmod a+x ./gradlew
-    - name: Build with Gradle
+        persist-credentials: false
+    - name: Set up JDK 8
+      uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+      with:
+        distribution: temurin
+        java-version: '8'
+    - name: Build and test
       run: ./gradlew build
-    - name: Create Release
-      id: create_release
-      uses: actions/create-release@v1
+    - name: Resolve and validate release version
+      id: release_version
+      if: startsWith(github.ref, 'refs/tags/release/')
+      shell: bash
+      run: |
+        set -euo pipefail
+        version="${GITHUB_REF_NAME#release/}"
+        version="${version#v}"
+        project_version="$(awk -F= '$1 == "version" {print $2; exit}' gradle.properties)"
+        if [[ -z "$version" || "$version" != "$project_version" ]]; then
+          echo "Release tag version '$version' must match gradle.properties version '$project_version'." >&2
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Sign Maven publication
+      if: startsWith(github.ref, 'refs/tags/release/')
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release ${{ github.ref }}
-        body: |
-          Changes in this Release
-          - First Change
-          - Second Change
-        draft: true
-        prerelease: false
-    - name: Get the version
-      id: get_version
-      run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-    - name: Upload Jar
-      id: upload-release-jar
-      uses: actions/upload-release-asset@v1.0.1
+        SIGNING_KEY_ID: '97840E92'
+        SIGNING_SECRET_KEY_RING_BASE64: ${{ secrets.SIGNING_SECRET_KEY_RING_BASE64 }}
+        SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      run: |
+        set -euo pipefail
+        keyring="$RUNNER_TEMP/signing-secring.gpg"
+        umask 077
+        trap 'rm -f "$keyring"' EXIT
+        printf '%s' "$SIGNING_SECRET_KEY_RING_BASE64" | base64 --decode > "$keyring"
+        if [[ ! -s "$keyring" ]]; then
+          echo 'Decoded signing keyring is empty.' >&2
+          exit 1
+        fi
+        chmod 600 "$keyring"
+        SIGNING_SECRET_KEY_RING_FILE="$keyring" ./gradlew signMavenJavaPublication
+    - name: Assemble Central deployment bundle
+      if: startsWith(github.ref, 'refs/tags/release/')
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ./build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}.jar
-        asset_name: BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}.jar
-        asset_content_type: application/zip
-    - name: Upload Sources
-      id: upload-release-docs
-      uses: actions/upload-release-asset@v1.0.1
+        VERSION: ${{ steps.release_version.outputs.version }}
+      run: |
+        set -euo pipefail
+        artifact='testkit-forge'
+        group_path='com/builtbroken/modding/mc'
+        repository="$RUNNER_TEMP/central-repository"
+        version_directory="$repository/$group_path/$artifact/$VERSION"
+        mkdir -p "$version_directory"
+
+        jar_base="BuiltBroken-MC-Mod-TestKit-1.14.4-$VERSION"
+        publication_base="$artifact-$VERSION"
+        cp "build/libs/$jar_base.jar" "$version_directory/$publication_base.jar"
+        cp "build/libs/$jar_base-sources.jar" "$version_directory/$publication_base-sources.jar"
+        cp "build/libs/$jar_base-javadoc.jar" "$version_directory/$publication_base-javadoc.jar"
+        cp build/publications/mavenJava/pom-default.xml "$version_directory/$publication_base.pom"
+
+        cp "build/libs/$jar_base.jar.asc" "$version_directory/$publication_base.jar.asc"
+        cp "build/libs/$jar_base-sources.jar.asc" "$version_directory/$publication_base-sources.jar.asc"
+        cp "build/libs/$jar_base-javadoc.jar.asc" "$version_directory/$publication_base-javadoc.jar.asc"
+        cp build/publications/mavenJava/pom-default.xml.asc "$version_directory/$publication_base.pom.asc"
+
+        for file in "$version_directory/$publication_base.jar" \
+          "$version_directory/$publication_base-sources.jar" \
+          "$version_directory/$publication_base-javadoc.jar" \
+          "$version_directory/$publication_base.pom"; do
+          md5sum "$file" | awk '{print $1}' > "$file.md5"
+          sha1sum "$file" | awk '{print $1}' > "$file.sha1"
+        done
+
+        cd "$repository"
+        zip -qr "$RUNNER_TEMP/central-deployment.zip" "$group_path"
+    - name: Upload user-managed deployment to Maven Central
+      id: central_upload
+      if: startsWith(github.ref, 'refs/tags/release/')
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ./build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}-sources.jar
-        asset_name: BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.get_version.outputs.VERSION }}-sources.jar
-        asset_content_type: application/zip
+        CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
+        CENTRAL_PORTAL_PASSWORD: ${{ secrets.CENTRAL_PORTAL_PASSWORD }}
+        VERSION: ${{ steps.release_version.outputs.version }}
+      run: |
+        set -euo pipefail
+        central_auth="$(printf '%s:%s' "$CENTRAL_PORTAL_USERNAME" "$CENTRAL_PORTAL_PASSWORD" | base64 --wrap=0)"
+        deployment_id="$(curl --fail-with-body --silent --show-error --request POST \
+          --header "Authorization: Bearer $central_auth" \
+          --form "bundle=@$RUNNER_TEMP/central-deployment.zip;type=application/octet-stream" \
+          "https://central.sonatype.com/api/v1/publisher/upload?name=TestingKit-$VERSION&publishingType=USER_MANAGED" \
+          | tr -d '\r\n')"
+        unset central_auth
+        if [[ -z "$deployment_id" ]]; then
+          echo 'Central Portal returned an empty deployment ID.' >&2
+          exit 1
+        fi
+        echo "deployment_id=$deployment_id" >> "$GITHUB_OUTPUT"
+        echo "Central Portal accepted a user-managed deployment: $deployment_id"
+    - name: Create draft GitHub Release
+      if: startsWith(github.ref, 'refs/tags/release/')
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release create "$GITHUB_REF_NAME" \
+          --verify-tag \
+          --draft \
+          --title "Release $GITHUB_REF_NAME" \
+          --notes "Central Portal deployment: ${{ steps.central_upload.outputs.deployment_id }}" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}.jar" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}-sources.jar" \
+          "build/libs/BuiltBroken-MC-Mod-TestKit-1.14.4-${{ steps.release_version.outputs.version }}-javadoc.jar"
