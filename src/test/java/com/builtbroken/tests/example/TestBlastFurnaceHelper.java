@@ -1,7 +1,7 @@
 package com.builtbroken.tests.example;
 
 import com.builtbroken.mc.testing.junit.TestManager;
-import com.builtbroken.mc.testing.junit.helpers.BlastingHelper;
+import com.builtbroken.mc.testing.junit.helpers.BlastFurnaceHelper;
 import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
 import net.minecraft.item.ItemStack;
@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestBlastingHelper
+class TestBlastFurnaceHelper
 {
-	private static final TestManager testManager = new TestManager("blasting_helper", Assertions::fail);
+	private static final TestManager testManager = new TestManager("blast_furnace_helper", Assertions::fail);
 	private FakeWorldServer world;
 
 	@BeforeEach
@@ -40,7 +40,7 @@ class TestBlastingHelper
 	{
 		RecipeTestHelper.loadRecipe(world, "blasting_gold_ore");
 
-		ItemStack result = BlastingHelper.assertBlasts(world, new ItemStack(Items.GOLD_INGOT),
+		ItemStack result = BlastFurnaceHelper.assertBlasts(world, new ItemStack(Items.GOLD_INGOT),
 				new ItemStack(Items.GOLD_ORE));
 
 		Assertions.assertTrue(ItemStack.areItemStacksEqual(new ItemStack(Items.GOLD_INGOT), result));
@@ -49,14 +49,14 @@ class TestBlastingHelper
 	@Test
 	void testFailsWhenNoRecipeMatches()
 	{
-		Assertions.assertThrows(AssertionError.class, () -> BlastingHelper.assertBlasts(world,
+		Assertions.assertThrows(AssertionError.class, () -> BlastFurnaceHelper.assertBlasts(world,
 				new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.BARRIER)));
 	}
 
 	@Test
 	void testUnexpectedOutputFails()
 	{
-		Assertions.assertThrows(AssertionError.class, () -> BlastingHelper.assertBlasts(world,
+		Assertions.assertThrows(AssertionError.class, () -> BlastFurnaceHelper.assertBlasts(world,
 				new ItemStack(Items.IRON_INGOT), new ItemStack(Items.GOLD_ORE)));
 	}
 }

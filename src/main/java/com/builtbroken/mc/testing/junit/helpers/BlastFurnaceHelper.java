@@ -6,9 +6,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipeType;
 import net.minecraft.world.World;
 
-/** Utilities for checking blasting recipes in tests. */
+/** Utilities for checking blast furnace recipes in tests. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class BlastingHelper
+public final class BlastFurnaceHelper
 {
 	/**
 	 * Asserts that blasting the input produces the expected output.
