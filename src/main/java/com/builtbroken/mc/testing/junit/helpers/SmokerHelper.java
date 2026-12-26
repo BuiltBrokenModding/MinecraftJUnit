@@ -3,6 +3,7 @@ package com.builtbroken.mc.testing.junit.helpers;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.IRecipeType;
 import net.minecraft.world.World;
 
@@ -24,5 +25,31 @@ public final class SmokerHelper
 	public static ItemStack assertSmokes(World world, ItemStack expectedOutput, ItemStack input)
 	{
 		return SingleInputRecipeHelper.assertProduces(world, IRecipeType.SMOKING, "smoking", expectedOutput, input);
+	}
+
+	/**
+	 * Registers a recipe object with the world's recipe manager.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipe
+	 * @param recipe
+	 *            the smoker recipe to register
+	 */
+	public static void registerRecipe(World world, IRecipe<?> recipe)
+	{
+		RecipeLoadingHelper.registerRecipe(world, recipe);
+	}
+
+	/**
+	 * Registers recipe objects with the world's recipe manager as one batch.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
+	 * @param recipes
+	 *            the smoker recipes to register
+	 */
+	public static void registerRecipes(World world, IRecipe<?>... recipes)
+	{
+		RecipeLoadingHelper.registerRecipes(world, recipes);
 	}
 }

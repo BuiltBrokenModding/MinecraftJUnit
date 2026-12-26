@@ -9,7 +9,6 @@ import com.builtbroken.mc.testing.junit.world.FakeWorldServer;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
-import java.util.Arrays;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -297,7 +296,7 @@ class TestCrafting
 
 	private void registerRecipes(IRecipe<?>... recipes)
 	{
-		world.getRecipeManager().func_223389_a(Arrays.<IRecipe<?>>asList(recipes));
+		CraftingHelper.registerRecipes(world, recipes);
 	}
 
 	private static class NullResultShapedRecipe extends ShapedRecipe

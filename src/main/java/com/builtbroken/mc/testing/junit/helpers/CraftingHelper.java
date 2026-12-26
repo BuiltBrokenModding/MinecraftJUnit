@@ -41,6 +41,32 @@ public final class CraftingHelper
 	}
 
 	/**
+	 * Registers a recipe object with the world's recipe manager.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipe
+	 * @param recipe
+	 *            the crafting recipe to register
+	 */
+	public static void registerRecipe(World world, IRecipe<?> recipe)
+	{
+		RecipeLoadingHelper.registerRecipe(world, recipe);
+	}
+
+	/**
+	 * Registers recipe objects with the world's recipe manager as one batch.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
+	 * @param recipes
+	 *            the crafting recipes to register
+	 */
+	public static void registerRecipes(World world, IRecipe<?>... recipes)
+	{
+		RecipeLoadingHelper.registerRecipes(world, recipes);
+	}
+
+	/**
 	 * Fills a crafting grid of the requested dimensions and asserts that its recipe
 	 * produces the expected output. Input stacks are placed in row-major slot
 	 * order; use {@link ItemStack#EMPTY} for empty slots.

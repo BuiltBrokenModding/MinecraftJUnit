@@ -5,11 +5,25 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionBrewing;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.common.brewing.IBrewingRecipe;
 
 /** Utilities for checking potion brewing conversions in tests. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PotionHelper
 {
+	/**
+	 * Registers a brewing recipe with Forge's brewing registry.
+	 *
+	 * @param recipe
+	 *            the brewing recipe to register
+	 * @return true if the recipe was registered
+	 */
+	public static boolean registerRecipe(IBrewingRecipe recipe)
+	{
+		return BrewingRecipeRegistry.addRecipe(Objects.requireNonNull(recipe, "recipe"));
+	}
+
 	/**
 	 * Asserts that brewing the input potion with the ingredient produces the
 	 * expected output.
@@ -28,13 +42,16 @@ public final class PotionHelper
 		Objects.requireNonNull(input, "input");
 		Objects.requireNonNull(ingredient, "ingredient");
 
-		if (!PotionBrewing.hasConversions(input, ingredient))
+		ItemStack actualOutput = BrewingRecipeRegistry.getOutput(input.copy(), ingredient.copy());
+		if ((actualOutput == null || actualOutput.isEmpty()) && PotionBrewing.hasConversions(input, ingredient))
+		{
+			actualOutput = PotionBrewing.doReaction(ingredient.copy(), input.copy());
+		}
+		if (actualOutput == null || actualOutput.isEmpty())
 		{
 			throw new AssertionError("No brewing conversion matches input " + input + " and ingredient " + ingredient);
 		}
-
-		ItemStack actualOutput = PotionBrewing.doReaction(ingredient.copy(), input.copy());
-		if (actualOutput == null || !ItemStack.areItemStacksEqual(expectedOutput, actualOutput))
+		if (!ItemStack.areItemStacksEqual(expectedOutput, actualOutput))
 		{
 			throw new AssertionError("Expected brewing output " + expectedOutput + " but got " + actualOutput);
 		}

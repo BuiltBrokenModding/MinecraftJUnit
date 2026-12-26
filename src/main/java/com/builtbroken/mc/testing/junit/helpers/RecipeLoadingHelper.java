@@ -49,6 +49,7 @@ import net.minecraftforge.common.crafting.VanillaIngredientSerializer;
 public final class RecipeLoadingHelper
 {
 	private static final String FILE_PROTOCOL = "file";
+	private static final String WORLD_PARAMETER_NAME = "world";
 	/**
 	 * Loads vanilla recipes available on the runtime classpath.
 	 *
@@ -61,6 +62,51 @@ public final class RecipeLoadingHelper
 	public static int loadVanillaRecipes(World world) throws IOException
 	{
 		return loadRecipes(world, RecipeLoadingHelper.class, "minecraft");
+	}
+
+	/**
+	 * Registers a recipe object with the world's recipe manager.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipe
+	 * @param recipe
+	 *            the recipe to register
+	 */
+	public static void registerRecipe(World world, IRecipe<?> recipe)
+	{
+		registerRecipes(world, recipe);
+	}
+
+	/**
+	 * Registers recipe objects with the world's recipe manager as one batch.
+	 *
+	 * @param world
+	 *            the world whose recipe manager receives the recipes
+	 * @param recipes
+	 *            the recipes to register
+	 */
+	public static void registerRecipes(World world, IRecipe<?>... recipes)
+	{
+		Objects.requireNonNull(world, WORLD_PARAMETER_NAME);
+		Objects.requireNonNull(recipes, "recipes");
+		List<IRecipe<?>> recipeList = new ArrayList<>(recipes.length);
+		for (int index = 0; index < recipes.length; index++)
+		{
+			recipeList.add(Objects.requireNonNull(recipes[index], "recipes[" + index + "]"));
+		}
+		if (!recipeList.isEmpty())
+		{
+			Map<ResourceLocation, IRecipe<?>> recipesById = new LinkedHashMap<>();
+			for (IRecipe<?> registeredRecipe : world.getRecipeManager().getRecipes())
+			{
+				recipesById.put(registeredRecipe.getId(), registeredRecipe);
+			}
+			for (IRecipe<?> recipe : recipeList)
+			{
+				recipesById.put(recipe.getId(), recipe);
+			}
+			world.getRecipeManager().func_223389_a(recipesById.values());
+		}
 	}
 
 	/**
@@ -78,7 +124,7 @@ public final class RecipeLoadingHelper
 	 */
 	public static boolean loadRecipe(World world, ResourceLocation recipeId, Path recipeFile) throws IOException
 	{
-		Objects.requireNonNull(world, "world");
+		Objects.requireNonNull(world, WORLD_PARAMETER_NAME);
 		Objects.requireNonNull(recipeId, "recipeId");
 		Objects.requireNonNull(recipeFile, "recipeFile");
 		RecipeResource resource = new RecipeResource(recipeId, recipeFile.toUri().toURL());
@@ -99,7 +145,7 @@ public final class RecipeLoadingHelper
 				{
 					return false;
 				}
-				world.getRecipeManager().func_223389_a(Collections.singletonList(recipe));
+				registerRecipe(world, recipe);
 				return true;
 			} finally
 			{
@@ -124,7 +170,7 @@ public final class RecipeLoadingHelper
 	 */
 	public static int loadRecipes(World world, String namespace, Path recipeDirectory) throws IOException
 	{
-		Objects.requireNonNull(world, "world");
+		Objects.requireNonNull(world, WORLD_PARAMETER_NAME);
 		Objects.requireNonNull(namespace, "namespace");
 		Objects.requireNonNull(recipeDirectory, "recipeDirectory");
 		if (!Files.isDirectory(recipeDirectory))
@@ -166,7 +212,7 @@ public final class RecipeLoadingHelper
 	@SuppressWarnings("PMD.UseProperClassLoader")
 	public static int loadRecipes(World world, Class<?> modClass, String namespace) throws IOException
 	{
-		Objects.requireNonNull(world, "world");
+		Objects.requireNonNull(world, WORLD_PARAMETER_NAME);
 		Objects.requireNonNull(modClass, "modClass");
 		Objects.requireNonNull(namespace, "namespace");
 		ClassLoader classLoader = modClass.getClassLoader();
