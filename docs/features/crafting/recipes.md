@@ -30,6 +30,28 @@ Assertions.assertTrue(loaded);
 
 Here `recipeJson` is a `Path` to a JSON file. Its ID is `examplemod_test:smelting/iron_ingot`; it is not inferred from the file name. Tests can keep fixtures under `src/test/resources/data/<namespace>/recipes/` and load them through the test class loader or by resolving the resource to a `Path`.
 
+## Registering recipe objects
+
+For tests that construct recipes directly in Java, the recipe-backed helpers provide `registerRecipe(world, recipe)` for one recipe and `registerRecipes(world, recipes...)` for a batch. Both register recipes with the test world's recipe manager; existing recipes with other IDs are retained, while a recipe with an already-registered ID is replaced.
+
+| Recipe system | Single registration | Batch registration |
+| --- | --- | --- |
+| Crafting | `CraftingHelper.registerRecipe` | `CraftingHelper.registerRecipes` |
+| Smelting | `FurnaceHelper.registerRecipe` | `FurnaceHelper.registerRecipes` |
+| Blasting | `BlastFurnaceHelper.registerRecipe` | `BlastFurnaceHelper.registerRecipes` |
+| Campfire cooking | `CampfireHelper.registerRecipe` | `CampfireHelper.registerRecipes` |
+| Smoking | `SmokerHelper.registerRecipe` | `SmokerHelper.registerRecipes` |
+| Stonecutting | `StonecuttingHelper.registerRecipe` | `StonecuttingHelper.registerRecipes` |
+
+Each helper exposes both registration methods. For example, pass constructed `IRecipe<?>` objects to register one or several furnace recipes:
+
+```java
+FurnaceHelper.registerRecipe(world, recipe);
+FurnaceHelper.registerRecipes(world, firstRecipe, secondRecipe);
+```
+
+`RecipeLoadingHelper` also exposes these registration methods. Use the JSON loading methods instead when a test needs to exercise recipes packaged as data resources or fixture files.
+
 ## Testing a vanilla crafting recipe
 
 This example loads vanilla recipes and checks Minecraft's `minecraft:oak_planks` recipe using one oak log. `world` and `player` are the test world and player supplied by the test setup.
@@ -108,3 +130,4 @@ The same load-then-assert pattern applies to other Minecraft recipe types:
 
 - Loader API: [`RecipeLoadingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/RecipeLoadingHelper.java)
 - Crafting API: [`CraftingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/CraftingHelper.java)
+- Processing APIs: [`FurnaceHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/FurnaceHelper.java), [`BlastFurnaceHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/BlastFurnaceHelper.java), [`CampfireHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/CampfireHelper.java), [`SmokerHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/SmokerHelper.java), and [`StonecuttingHelper`](../../../src/main/java/com/builtbroken/mc/testing/junit/helpers/StonecuttingHelper.java)
