@@ -7,7 +7,10 @@ import lombok.Getter;
 @Getter(AccessLevel.PACKAGE)
 public enum CraftingGridType
 {
-	CRAFTING_TABLE(3, 3), PLAYER_INVENTORY(2, 2);
+	/** The 3x3 grid of a crafting table. */
+	CRAFTING_TABLE(3, 3),
+	/** The 2x2 grid in the player's inventory screen. */
+	PLAYER_INVENTORY(2, 2);
 
 	private final int defaultWidth;
 	private final int defaultHeight;

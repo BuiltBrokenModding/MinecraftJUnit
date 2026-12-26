@@ -16,7 +16,16 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.storage.loot.LootTableManager;
 import net.minecraft.world.storage.loot.LootTables;
 
-/** Loads vanilla or datapack loot table JSON files into a server for tests. */
+/**
+ * Loads vanilla or datapack loot table JSON files into a server for tests.
+ *
+ * <p>
+ * Argument validation uses Java {@code assert} statements, so invalid arguments
+ * raise {@link AssertionError} only when assertions are enabled ({@code -ea});
+ * Gradle's {@code test} task enables them by default. With assertions disabled,
+ * a {@code null} argument fails later with a {@link NullPointerException}
+ * instead.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LootTableLoadingHelper
 {
@@ -28,6 +37,7 @@ public final class LootTableLoadingHelper
 			return CompletableFuture.completedFuture(backgroundResult);
 		}
 	};
+
 	/**
 	 * Loads all vanilla loot tables into the server.
 	 *

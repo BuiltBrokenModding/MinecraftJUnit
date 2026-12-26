@@ -28,10 +28,34 @@ import net.minecraft.world.storage.WorldInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Created by Cow Pi on 8/24/2015. */
+/**
+ * Base class for fake worlds used in tests. It extends {@link World} and
+ * replaces the parts that need a real client, network or save data with simple
+ * in-memory or no-op behavior.
+ *
+ * <p>
+ * Stubbed behavior:
+ * <ul>
+ * <li>{@link #addEntity(Entity)} only records the entity so that
+ * {@link #getEntityByID(int)} can find it; the entity is not added to chunks or
+ * ticked.</li>
+ * <li>{@link #getPlayers()} always returns an empty list.</li>
+ * <li>Map data is not stored: {@link #getMapData(String)} returns {@code null},
+ * {@link #registerMapData(MapData)} does nothing and {@link #getNextMapId()}
+ * returns 0.</li>
+ * <li>Sounds, world events, block break progress and block update notifications
+ * are ignored.</li>
+ * <li>Scheduled block and fluid ticks are never stored; every tick list reports
+ * nothing scheduled.</li>
+ * <li>The recipe manager, tag manager and scoreboard are empty instances owned
+ * by the world.</li>
+ * </ul>
+ */
 public class AbstractFakeWorld extends World
 {
+	/** Whether {@link #debug(String)} and block placements are logged. */
 	public boolean debugInfo = true;
+	/** Logger used for debug output, named after the world info. */
 	@SuppressWarnings("PMD.LoggerIsNotStaticFinal")
 	public Logger logger;
 	private final Map<Integer, Entity> entitiesById = new HashMap<>();
@@ -41,6 +65,18 @@ public class AbstractFakeWorld extends World
 	private final ITickList<Block> pendingBlockTicks = new EmptyTickList<>();
 	private final ITickList<Fluid> pendingFluidTicks = new EmptyTickList<>();
 
+	/**
+	 * Creates a fake world.
+	 *
+	 * @param worldInfo
+	 *            the world info to use
+	 * @param dimensionType
+	 *            the dimension of the world
+	 * @param profiler
+	 *            the profiler used by the world
+	 * @param client
+	 *            whether the world is a client-side world
+	 */
 	public AbstractFakeWorld(WorldInfo worldInfo, DimensionType dimensionType, Profiler profiler, boolean client)
 	{
 		super(worldInfo, dimensionType,
@@ -49,6 +85,18 @@ public class AbstractFakeWorld extends World
 		logger = LogManager.getLogger("FW-" + worldInfo);
 	}
 
+	/**
+	 * Logs the placement when {@link #debugInfo} is enabled and then places the
+	 * block as normal.
+	 *
+	 * @param pos
+	 *            the position to change
+	 * @param block
+	 *            the new block state
+	 * @param flags
+	 *            the block update flags
+	 * @return whether the block state changed
+	 */
 	@Override
 	@ParametersAreNonnullByDefault
 	@SuppressWarnings("PMD.GuardLogStatement")
@@ -61,6 +109,14 @@ public class AbstractFakeWorld extends World
 		return super.setBlockState(pos, block, flags);
 	}
 
+	/**
+	 * Records the entity by id without spawning it into the world.
+	 *
+	 * @param entity
+	 *            the entity to record
+	 * @return {@code true} if the entity was recorded, {@code false} if it is
+	 *         {@code null}
+	 */
 	@Override
 	public boolean addEntity(Entity entity)
 	{
@@ -73,6 +129,14 @@ public class AbstractFakeWorld extends World
 		return true;
 	}
 
+	/**
+	 * Looks up an entity recorded by {@link #addEntity(Entity)}. Entities that are
+	 * no longer alive are forgotten and not returned.
+	 *
+	 * @param entityId
+	 *            the entity id
+	 * @return the entity, or {@code null} if it is unknown or dead
+	 */
 	@Override
 	public Entity getEntityByID(int entityId)
 	{
@@ -85,6 +149,12 @@ public class AbstractFakeWorld extends World
 		return entity;
 	}
 
+	/**
+	 * Logs a message at info level when {@link #debugInfo} is enabled.
+	 *
+	 * @param msg
+	 *            the message to log
+	 */
 	protected void debug(String msg)
 	{
 		if (debugInfo && logger.isInfoEnabled())

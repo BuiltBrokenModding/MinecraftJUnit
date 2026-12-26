@@ -12,10 +12,17 @@ public final class EntityTestHelper
 	/**
 	 * Ticks the entity the requested number of times.
 	 *
+	 * <p>
+	 * A negative tick count is rejected with an {@code assert}, so it raises
+	 * {@link AssertionError} only when assertions are enabled; otherwise the entity
+	 * is simply not ticked.
+	 *
 	 * @param entity
 	 *            the entity to tick
 	 * @param tickCount
-	 *            the number of times to tick the entity
+	 *            the number of times to tick the entity, must not be negative
+	 * @throws NullPointerException
+	 *             if the entity is {@code null}
 	 */
 	public static void tickEntity(Entity entity, int tickCount)
 	{

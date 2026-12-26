@@ -30,6 +30,19 @@ import net.minecraftforge.common.AdvancementLoadFix;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Dedicated server used by tests. It is initialized with {@link #init()} but
+ * never starts a network listener or runs a server loop, so nothing loads or
+ * ticks on its own; worlds are created and registered by
+ * {@link com.builtbroken.mc.testing.junit.world.FakeWorldServer}.
+ *
+ * <p>
+ * Most settings are fixed: the server reports operator level 4, disables
+ * command blocks, the Nether, monster spawning and structure generation, and
+ * ignores attempts to change or save properties. Use
+ * {@link com.builtbroken.mc.testing.junit.TestManager#getServer()} instead of
+ * constructing the server directly.
+ */
 public class FakeDedicatedServer extends DedicatedServer
 {
 	private static final String DIFFICULTY_PROPERTY = "difficulty";
@@ -40,6 +53,12 @@ public class FakeDedicatedServer extends DedicatedServer
 	{
 		throw new RuntimeException(message);
 	};
+	/**
+	 * Receives the message when server initialization fails. This is a global,
+	 * JVM-wide handler: {@link com.builtbroken.mc.testing.junit.TestManager}
+	 * overwrites it with its own error handler when it creates a server. The
+	 * default throws a {@link RuntimeException} with the message.
+	 */
 	public static Consumer<String> exceptionHandler = DEFAULT_EXCEPTION_HANDLER;
 
 	private static final Logger logger = LogManager.getLogger();
@@ -51,6 +70,15 @@ public class FakeDedicatedServer extends DedicatedServer
 
 	private static final File CACHE = new File("usercache.json");
 
+	/**
+	 * Creates a server that stores its files in the given folder. Call
+	 * {@link #init()} before using it;
+	 * {@link com.builtbroken.mc.testing.junit.world.FakeWorldServer#createServer(String)}
+	 * does both.
+	 *
+	 * @param file
+	 *            the server folder; its name is used as the server name
+	 */
 	@SuppressWarnings(
 	{"PMD.AvoidUsingHardCodedIP", "PMD.ConstructorCallsOverridableMethod"})
 	public FakeDedicatedServer(File file)
@@ -70,6 +98,13 @@ public class FakeDedicatedServer extends DedicatedServer
 		this.setBuildLimit(256);
 	}
 
+	/**
+	 * Applies default settings and installs a {@link FakeDedicatedPlayerList}
+	 * without starting any listener. If setup throws, the error is logged and
+	 * passed to {@link #exceptionHandler}.
+	 *
+	 * @return {@code true} if the server is ready, {@code false} if setup failed
+	 */
 	@Override
 	@SuppressWarnings("PMD.AvoidUsingHardCodedIP")
 	public boolean init()
@@ -137,25 +172,61 @@ public class FakeDedicatedServer extends DedicatedServer
 		return true;
 	}
 
+	/**
+	 * Ignores the property name and returns the default value.
+	 *
+	 * @param p_71327_1_
+	 *            the property name, ignored
+	 * @param p_71327_2_
+	 *            the default value
+	 * @return {@code p_71327_2_}
+	 */
 	public int getIntProperty(String p_71327_1_, int p_71327_2_)
 	{
 		return p_71327_2_;
 	}
 
+	/**
+	 * Ignores the property name and returns the default value.
+	 *
+	 * @param p_71330_1_
+	 *            the property name, ignored
+	 * @param p_71330_2_
+	 *            the default value
+	 * @return {@code p_71330_2_}
+	 */
 	public String getStringProperty(String p_71330_1_, String p_71330_2_)
 	{
 		return p_71330_2_;
 	}
 
+	/**
+	 * Ignores the property name and returns the default value.
+	 *
+	 * @param p_71332_1_
+	 *            the property name, ignored
+	 * @param p_71332_2_
+	 *            the default value
+	 * @return {@code p_71332_2_}
+	 */
 	public boolean getBooleanProperty(String p_71332_1_, boolean p_71332_2_)
 	{
 		return p_71332_2_;
 	}
 
+	/**
+	 * Does nothing; properties are not stored.
+	 *
+	 * @param p_71328_1_
+	 *            the property name, ignored
+	 * @param p_71328_2_
+	 *            the property value, ignored
+	 */
 	public void setProperty(String p_71328_1_, Object p_71328_2_)
 	{
 	}
 
+	/** Does nothing; properties are never written to disk. */
 	public void saveProperties()
 	{
 	}

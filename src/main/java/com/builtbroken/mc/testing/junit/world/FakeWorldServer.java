@@ -17,13 +17,53 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.storage.WorldInfo;
 
-/** Version of WorldServer for unit testing Created by Dark on 9/3/2015. */
+/**
+ * Version of {@link ServerWorld} for unit testing.
+ *
+ * <p>
+ * Worlds are normally created through
+ * {@link com.builtbroken.mc.testing.junit.TestManager#getWorld(int)}, or
+ * through the {@code newWorld} factory methods. A world is backed by a
+ * {@link FakeDedicatedServer} and a {@link FakeWorldSaveHandler}, uses a flat
+ * world type, and runs scheduled tasks on the calling thread.
+ */
 public class FakeWorldServer extends ServerWorld
 {
 
+	/**
+	 * Folder used as the root for fake servers and worlds, relative to the working
+	 * directory ({@code run_tests} for Gradle test runs). Change it before creating
+	 * servers or worlds to redirect their files.
+	 */
 	public static File baseFolder = new File(new File("."), "out/test/FakeWorldWithServer/");
+	/**
+	 * Optional hook called with the position and new state at the start of every
+	 * {@link #setBlockState(BlockPos, BlockState, int)} call, before the block is
+	 * changed. Tests can use it to record or reject block placements; see
+	 * {@link com.builtbroken.mc.testing.junit.TestManager#lockToCenterChunk(java.util.function.Consumer)}.
+	 */
 	public BiConsumer<BlockPos, BlockState> setBlockCallback;
 
+	/**
+	 * Creates a world. Prefer the {@code newWorld} factory methods, which also
+	 * register the world with the server.
+	 *
+	 * @param info
+	 *            the world info used by the world
+	 * @param server
+	 *            the server that owns the world
+	 * @param file
+	 *            ignored; kept for source compatibility
+	 * @param handler
+	 *            the save handler for the world
+	 * @param dimID
+	 *            the id of a registered dimension type
+	 * @param settings
+	 *            ignored; the settings are expected to already be part of
+	 *            {@code info}
+	 * @throws IllegalArgumentException
+	 *             if no dimension type is registered for {@code dimID}
+	 */
 	@SuppressWarnings("PMD.UnusedFormalParameter")
 	public FakeWorldServer(WorldInfo info, MinecraftServer server, File file, FakeWorldSaveHandler handler, int dimID,
 			WorldSettings settings)
@@ -32,6 +72,16 @@ public class FakeWorldServer extends ServerWorld
 				createStatusListener());
 	}
 
+	/**
+	 * Creates and initializes a fake dedicated server that stores its files in a
+	 * folder named {@code name} below {@link #baseFolder}.
+	 *
+	 * @param name
+	 *            the server folder name
+	 * @return the initialized server
+	 * @throws IllegalStateException
+	 *             if the server fails to initialize
+	 */
 	public static FakeDedicatedServer createServer(String name)
 	{
 		return createServer(name, FakeDedicatedServer::new);
@@ -68,16 +118,44 @@ public class FakeWorldServer extends ServerWorld
 		};
 	}
 
+	/**
+	 * Creates a new server named {@code TestServer} and an overworld (dimension 0)
+	 * on it.
+	 *
+	 * @return the new world
+	 */
 	public static FakeWorldServer newWorld()
 	{
 		return newWorld(createServer("TestServer"), 0, "OVERWORLD");
 	}
 
+	/**
+	 * Creates a new server and an overworld (dimension 0) on it, both named
+	 * {@code name}.
+	 *
+	 * @param name
+	 *            the name for the server folder and world
+	 * @return the new world
+	 */
 	public static FakeWorldServer newWorld(String name)
 	{
 		return newWorld(createServer(name), 0, name);
 	}
 
+	/**
+	 * Creates a flat survival world on an existing server and registers it in the
+	 * server's world map.
+	 *
+	 * @param server
+	 *            the server that will own the world
+	 * @param dim
+	 *            the id of a registered dimension type
+	 * @param name
+	 *            the world name
+	 * @return the new world
+	 * @throws IllegalArgumentException
+	 *             if no dimension type is registered for {@code dim}
+	 */
 	public static FakeWorldServer newWorld(MinecraftServer server, int dim, String name)
 	{
 		WorldSettings settings = new WorldSettings(0, GameType.SURVIVAL, false, false, WorldType.FLAT);
@@ -104,6 +182,18 @@ public class FakeWorldServer extends ServerWorld
 		return dimensionType;
 	}
 
+	/**
+	 * Notifies {@link #setBlockCallback}, if set, and then places the block as
+	 * normal.
+	 *
+	 * @param pos
+	 *            the position to change
+	 * @param newState
+	 *            the new block state
+	 * @param flags
+	 *            the block update flags
+	 * @return whether the block state changed
+	 */
 	@Override
 	public boolean setBlockState(BlockPos pos, BlockState newState, int flags)
 	{

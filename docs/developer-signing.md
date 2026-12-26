@@ -92,15 +92,21 @@ Alternatively, run the IntelliJ **Sign Maven Publication** Gradle configuration 
 
 ## 7. Verify every signature
 
-Verify each signature with GnuPG. Update the JAR paths if the project version or archive name has changed:
+Verify each signature with GnuPG. The script reads the project version and Minecraft version from `gradle.properties`, so it does not need editing for each release. Update the archive base name if `archivebase` in `gradle.properties` changes, and adjust the version yourself when verifying a snapshot build:
 
 ```powershell
 $gpg = 'C:\Program Files\GnuPG\bin\gpg.exe'
+$props = Get-Content gradle.properties | Where-Object { $_ -match '^\w+=' } |
+    ForEach-Object { $name, $value = $_ -split '=', 2; @{ $name = $value } }
+$version = ($props | Where-Object { $_.version }).version
+$minecraft = ($props | Where-Object { $_.minecraftVersion }).minecraftVersion
+$archive = ($props | Where-Object { $_.archivebase }).archivebase
+$base = "build\libs\$archive-$minecraft-$version"
 $files = @(
     'build\publications\mavenJava\pom-default.xml',
-    'build\libs\BuiltBroken-MC-Mod-TestKit-1.14.4-1.6.0.jar',
-    'build\libs\BuiltBroken-MC-Mod-TestKit-1.14.4-1.6.0-sources.jar',
-    'build\libs\BuiltBroken-MC-Mod-TestKit-1.14.4-1.6.0-javadoc.jar'
+    "$base.jar",
+    "$base-sources.jar",
+    "$base-javadoc.jar"
 )
 
 foreach ($file in $files) {
